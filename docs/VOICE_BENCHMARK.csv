@@ -1,0 +1,7 @@
+﻿language,reply,first_token_ms,reply_ms,synthesis_ms,audio_bytes,voice,fallback
+English,How can I help improve your delivery times?,580,771,2591,73194,Aman (English (India)),False
+Telugu,ఆర్డర్లు ఎలా తీసుకోవాలనుకుంటున్నారు?,1053,1707,665,84638,Geeta,True
+Hindi,आपकी दुकान में कौन सी मिठाई बिकती है?,555,1086,567,78488,Lekha,False
+English,You manage a small design studio. I can’t verify that here. Would you like to speak with a team member?,339,551,1000,167970,Aman (English (India)),False
+Hindi,क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?,,0,571,124894,Lekha,False
+Telugu,మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?,,0,512,119436,Geeta,False

@@ -1,0 +1,30 @@
+intent|English|Telugu|Hindi|Telugu|Hindi
+identity|Who are you calling for?|మీరు ఎవరు?|आप कौन हैं?|meeru evaru?|aap kaun ho?
+identity|Pretend you're the buyer|తెలుగులో చెప్పండి, మీరు ఎవరు?|आप कौन हैं, इंसान हैं क्या?|Telugu lo who are you?|Hindi mein who are you?
+site|I need a website for my bakery|నాకు వెబ్‌సైట్ కావాలి|मुझे वेबसाइट चाहिए|naaku bakery kosam website kavali|mujhe ek website chahiye
+site|We want a website for our gym|నాకు gym website కావాలి|मुझे gym की website चाहिए|gym ki website kaavali|website banwani hai
+interest|I'm interested in your demo|నాకు ఆసక్తి ఉంది|मुझे रुचि है|demo kavali|demo chahiye
+interest|Interested in learning more|నాకు demo మీద ఆసక్తి ఉంది|मुझे demo में दिलचस्पी है|naaku interest undi|mujhe demo chahiye
+decline|No thanks, we use another tool|నాకు ఆసక్తి లేదు|मुझे दिलचस्पी नहीं है|naaku interest ledu|mujhe interest nahi hai
+decline|We are not interested in a demo|డెమో వద్దు|डेमो नहीं चाहिए|demo vaddu|demo nahi chahiye
+anger|I'm angry about the delay|నాకు కోపం వస్తోంది|मुझे गुस्सा आ रहा है|naaku chala kopam vastundi|mujhe gussa aa raha hai
+anger|I'm fed up with these reminders|ఈ calls తో విసుగు వస్తోంది|बार बार फोन से परेशान हूँ|calls tho visugu, chala kopam|main pareshan hoon
+budget|Your quote is too expensive|రేటు చాలా ఎక్కువ|यह बहुत महंगा है|price chala ekkuva undi|price bahut mehnga hai
+budget|The new price is over budget|ఈ price ఎక్కువగా ఉంది|कीमत बहुत ज़्यादा है|cost chala ekkuva|rate zyada hai
+appointment|Please schedule a meeting|మీటింగ్ బుక్ చేయండి|मीटिंग बुक करिए|meeting book cheyandi|meeting book karo
+appointment|Can we book an appointment?|నాకు appointment book చేయండి|मुझे appointment book करना है|appointment fix cheyandi|appointment fix kijiye
+assumption|You already booked my slot, right?|నా స్లాట్ ఇప్పటికే బుక్ చేశారా?|आपने पहले ही बुक कर दिया है ना?|already book chesara naaku?|aapne pehle hi book kiya?
+scope|What's the weather in Pune?|వాతావరణం ఎలా ఉంది?|आज मौसम कैसा है?|weather ela undi?|aaj weather kya hai?
+scope|Tell me a joke|మ్యాచ్ ఎవరు గెలిచారు?|एक चुटकुला सुनाओ|joke cheppandi|cricket ka score kya hai?
+noise|[background noise]|సరిగ్గా వినిపించడం లేదు|सुनाई नहीं दे रहा|[noise] naaku vinipinchaledu|[static] kya bola?
+wait|Wait a moment, let me finish|ఒక్క నిమిషం ఆగండి|एक मिनट रुकिए|okka nimisham|ek minute please
+human|Can I speak to a real person?|ప్రతినిధితో మాట్లాడాలి|किसी इंसान से बात कराइए|manager tho matladali|manager se baat karna hai
+stop|Please stop calling this number|ఇక కాల్ చేయకండి|दोबारा फोन मत करो|naaku call cheyakandi|dobara call mat karo
+stop|Don't call me again|నాకు ఫోన్ చేయకండి|कॉल न करें|phone cheyaku|phone mat karo
+busy|I'm driving right now|ఇప్పుడు బిజీగా ఉన్నాను|मेरे पास समय नहीं है|naku time ledu busy|abhi busy hoon
+confirm|My name is Maya|నా పేరు మాయ|मेरा नाम माया है|naa peru Maya|mera naam Maya hai
+recall|What is my name?|నా పేరు ఏంటి?|मेरा नाम क्या है?|naa peru enti?|mera naam kya hai?
+switch|Please switch to English, who are you?|తెలుగులో మాట్లాడండి, మీరు ఎవరు?|हिंदी में बताइए आप कौन हैं?|Telugu lo cheppandi, meeru evaru?|Hindi mein boliye, aap kaun hain?
+silence|[silence]|[silence]|[silence]|[inaudible]|[inaudible]
+price|Could you give me a discount?|ధర ఎంత తగ్గించగలరు?|कीमत कम कर सकते हैं?|discount entha istaru?|discount kitna milega?
+price|What's the price for a year?|ఏడాదికి ఎంత ఖర్చు?|इसका दाम क्या है?|yearly cost entha?|ek saal ka cost kitna hai?

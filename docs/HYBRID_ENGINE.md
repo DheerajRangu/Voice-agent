@@ -1,0 +1,39 @@
+# AI Engine · operator guide
+
+17 December 2026 · Local development. Use fictional test data. No paid integration was called or validated with a real key.
+
+## Activation and boundaries
+
+1. Apply migrations with `.venv/bin/alembic upgrade head` from backend. The new ai_settings table stores a workspace configuration and UTC month request count. Existing rows are untouched. Restart FastAPI after environment changes.
+2. Sign into an account as Company Admin and open Settings → AI Engine. Local uses Whisper, Ollama, local speech and BGE-M3. Hybrid allows independent choices for the first three stages. Cloud selects Saaras, Gemini and Bulbul. Approved knowledge and embeddings stay local in every mode. Voice Studio uses browser audio and the configured generation route. Live Calls is the microphone path for testing all providers.
+3. A selection can be saved disabled. Enabling requires the relevant API host secrets, a positive cloud request limit and an explicit save confirmation. Set RREX_GEMINI_&lt;org&gt;_KEY and/or RREX_SARVAM_&lt;org&gt;_KEY with the numeric workspace ID in a secret manager on the server. Never set VITE variables or paste keys into forms, logs or chat. Changing mode clears the activation toggle. The isolated Android runner deliberately strips provider keys.
+4. Assess disclosure and provider retention before authorizing data transfer. Recognition sends the complete utterance. Generation sends the company and agent profile, current input and recent history. Synthesis sends speakable replies, which can include approved passages or personal information. Browser-native speech may use device vendor services independently. Keep external requests disabled for offline testing.
+5. Each cloud request reserves one slot under a PostgreSQL row lock. A turn can consume multiple slots. Previews never invoke paid transcription. Failed attempts and connection checks consume reservations, including metadata checks. Saving preferences leaves usage intact. Limits are request counts, not money caps. In-flight requests cannot be recalled by disabling a setting. The next dispatch rechecks the stored configuration. Stop active simulations before changing providers.
+6. Test providers checks local Ollama inventory, model files and installed voices. Enabled Gemini checks model metadata only. Enabled Sarvam can synthesize a short test and/or transcribe a locally generated fictional clip. Both can incur charges and require confirmation. An unavailable local renderer can prevent the STT probe. No check is run automatically on save. With fallback enabled, missing quota, unavailable upstreams or disabled providers route to local alternatives. Partial external answers are never concatenated with local completions.
+
+## Developer metrics
+
+Set RREX_DEVELOPER_IDS on the API server to a comma-separated list of explicitly authorized numeric user IDs. Users must also be workspace admins. Reopen Settings to see the developer section. The four-second polling dashboard uses the current worker's last 200 Live Calls turns per workspace. It records timing and estimates only. A restart resets these samples. The last conversation cost is limited to retained turns. Peak RSS and mean CPU describe the API process and exclude Ollama and the browser. Token throughput approximates one token per four characters since invocation. Comparisons group observed server PCM by generation model, including policy routing. These are uncontrolled samples. Studio text turns and carrier charges are excluded.
+
+Fast mode allows a 2048-token local window on small prompts and overlaps recognition with trailing quiet. Balanced keeps 4096 and waits for submit. Output limits are model token caps, independent of the existing sentence safety limits. Selected voice pace applies to local server speech and Sarvam. Local Indian English options depend on installed macOS voices. The Bulbul persona must be compatible with the selected locale and model.
+
+## Provider references and estimates
+
+* [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) is the default external generation choice. [Gemini 2.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite) is selectable where the account still has access. The adapter uses the [streaming generation API](https://ai.google.dev/api/generate-content) with minimal thinking or zero thinking budget as applicable. Standard text list prices used are $0.25/$1.50 and $0.10/$0.40 per million input/output tokens respectively.
+* [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) uses codemix mode on a 16 kHz mono WAV. [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) returns a WAV per checked sentence. The speech worker streams paced buffers to the browser. Native streaming audio from the provider remains unimplemented. Verify speaker IDs in the account before enabling.
+* [Sarvam pay-as-you-go](https://www.sarvam.ai/api-pricing) uses ₹0.49 per STT minute and ₹2 per thousand TTS characters. For one minute of audio, 300 output characters and a single 1,000-input/100-output token generation, assume ₹85/USD for illustration. Estimated AI usage is ₹1.124 with Gemini 3.1 or ₹1.102 with 2.5. Hybrid with local synthesis and Gemini 3.1 plus Saaras is ₹0.524. Local external API usage is ₹0. Excludes hardware, power, taxes, rounding, subscriptions and telephony. Per-turn estimates use actual submitted audio length and text characters plus the assumed token profile per Gemini request. Never use these as invoices.
+
+## Android over Wi-Fi
+
+The current test URL is [https://192.168.29.172:4443/](https://192.168.29.172:4443/). Open the [QR code](android-qr.png) on the Mac. It contains only the URL. The private interface can change with Wi-Fi or DHCP. To start again from the repository root on this Mac run the following with the port free.
+
+```sh
+npm --prefix frontend run build
+sh ops/android.sh 192.168.29.172
+```
+
+Use the actual private address if it changes. The launcher generates .mobile/mobile.png and prints the CA fingerprint. It creates a separate rrex_mobile database, uses a loopback API on port 8027, requires the exact HTTPS origin and secure cookies, and serves compiled assets on one private address with a same-subnet source check. Use only trusted Wi-Fi and restrict the firewall to the test phone. Other devices on the subnet may otherwise reach registration. Do not use port forwarding. Stop the launcher with Ctrl-C when finished.
+
+Transfer **only** .mobile/phone.cer directly to the test phone. Check the fingerprint against the Mac with `openssl x509 -in .mobile/ca.pem -noout -fingerprint -sha256`. Never transfer .key files. Follow [Android CA installation](https://support.google.com/pixelphone/answer/2844832?hl=en) on a dedicated test device. A trusted development CA is sensitive. Remove the CA immediately after the session. Do not bypass browser warnings. The leaf lasts two days, the root seven days from creation. Reissue only while the CA is still valid. After expiration retire the old CA and use a fresh .mobile directory.
+
+Connect to the same Wi-Fi. Open [phone diagnostics](https://192.168.29.172:4443/phone-check.html) in Android Chrome. Check API readiness and tap Test microphone. Grant [Chrome microphone permission](https://support.google.com/chrome/answer/114662?co=GENIE.Platform%3DAndroid&hl=en), speak for five seconds and confirm activity. The meter processes audio on-device. Check Android's system microphone toggle, site permission and Bluetooth route if silent. Rejoin Wi-Fi after a network change. Open the app, register a fictional account in the separate database and test Live Calls → inbound simulation → answer → Speak as caller. Test speaker and Bluetooth separately. Browser emulation cannot establish physical microphone, echo or device latency.

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Voice diagnostics · R-REX</title>
+  <style>
+    body {
+      font: 16px/1.55 system-ui;
+      color: #161934;
+      background: #f4f6ff;
+      margin: 7vh auto;
+      padding: 0 16px;
+      max-width: 30rem;
+    }
+    main {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 30px #23419212;
+    }
+    button,
+    a {
+      background: #1557ff;
+      color: white;
+      display: block;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font: inherit;
+      text-align: center;
+      text-decoration: none;
+    }
+    button,
+    meter {
+      width: 100%;
+    }
+    meter {
+      height: 24px;
+      margin: 10px 0;
+    }
+    small {
+      color: #545b78;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    a {
+      background: #edf2ff;
+      color: #164ccf;
+    }
+  </style>
+  <main>
+    <small>R-REX Voice · Android</small>
+    <h1>Check this phone</h1>
+    <p id="network" role="status">Checking the API…</p>
+    <p id="audio">
+      Tap below and speak for five seconds. Audio stays on this device.
+    </p>
+    <button id="start">Test microphone</button>
+    <meter min="0" max="1" value="0" aria-label="Microphone level"></meter>
+    <p id="result" role="status"></p>
+    <a href="/">Open Voice Studio</a>
+  </main>
+  <script>
+    const label = document.querySelector("#network"),
+      start = document.querySelector("#start"),
+      level = document.querySelector("meter"),
+      result = document.querySelector("#result");
+    async function ping() {
+      const t = performance.now();
+      try {
+        const r = await fetch("/api/health", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!r.ok || !(await r.json()).ready) throw Error();
+        label.textContent =
+          (isSecureContext ? "Secure context" : "Insecure context") +
+          " · API ready · " +
+          Math.round(performance.now() - t) +
+          " ms";
+      } catch {
+        label.textContent =
+          "API unavailable. Check Wi-Fi, certificate and API server.";
+      }
+    }
+    ping();
+    window.addEventListener("online", ping);
+    window.addEventListener(
+      "offline",
+      () => (label.textContent = "Offline · Rejoin the same Wi-Fi"),
+    );
+    start.onclick = async () => {
+      let stream,
+        ctx,
+        timer,
+        peak = 0;
+      start.disabled = true;
+      try {
+        if (!isSecureContext || !navigator.mediaDevices) throw Error();
+        ctx = new AudioContext();
+        await ctx.resume();
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        const analyser = ctx.createAnalyser();
+        ctx.createMediaStreamSource(stream).connect(analyser);
+        const buf = new Float32Array(analyser.fftSize);
+        result.textContent = "Listening…";
+        timer = setInterval(() => {
+          analyser.getFloatTimeDomainData(buf);
+          level.value = Math.min(1, Math.max(...buf.map(Math.abs)) * 4);
+          peak = Math.max(peak, level.value);
+        }, 80);
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        result.textContent =
+          peak > 0.08
+            ? "Audio detected · " + ctx.sampleRate + " Hz"
+            : "No clear audio. Check mute and Bluetooth.";
+      } catch {
+        result.textContent =
+          "Microphone unavailable. Check HTTPS and allow microphone access for this site.";
+      } finally {
+        clearInterval(timer);
+        stream?.getTracks().forEach((t) => t.stop());
+        if (ctx) await ctx.close();
+        start.disabled = false;
+      }
+    };
+  </script>
+</html>

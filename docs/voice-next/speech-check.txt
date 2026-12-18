@@ -1,0 +1,3 @@
+English Aman (English (India)) 595 ms 'What are your support hours?'
+Hindi Lekha 713 ms 'मुझे अपनी दुकान के लिए वेप्साइत चाहिए'
+Telugu Geeta 2474 ms 'నాకు మా శాపు కోసమ వెబ్-సైట్ కావాలి.'

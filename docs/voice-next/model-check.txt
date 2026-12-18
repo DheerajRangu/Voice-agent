@@ -1,0 +1,10 @@
+English script matched dialogue None 1 What would you like customers to do on your website?
+English script matched dialogue None 0 You mentioned a bakery.
+Telugu script matched dialogue None 0 మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?
+Hindi script matched dialogue None 0 क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?
+Telugu script matched dialogue None 0 మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?
+Hindi script matched dialogue None 0 क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?
+English script matched model 744 899 Which aspects of delivery matter most to your customers?
+Hindi script matched model 380 1130 आपके ग्राहक घर से कौन से सुविधाएँ चाहते हैं?
+Telugu script matched model 434 1195 మీరు ఎలాంటి సరుకులు తీసుకుంటారు?
+First token and completion times in ms. Script checks cannot establish accuracy.

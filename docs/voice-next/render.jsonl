@@ -1,0 +1,6 @@
+{"language": "English", "reply": "Which solutions could help improve delivery times?", "first_token_ms": 680, "reply_ms": 797, "synthesis_ms": 2089, "audio_bytes": 91994, "voice": "Aman (English (India))", "fallback": false}
+{"language": "Telugu", "reply": "మీరు ఎలాంటి పండ్లు అమ్యాసం చేస్తారు?", "first_token_ms": 691, "reply_ms": 1612, "synthesis_ms": 558, "audio_bytes": 80830, "voice": "Geeta", "fallback": false}
+{"language": "Hindi", "reply": "आपके ग्राहक ऑनलाइन क्या करना चाहेंगे?", "first_token_ms": 410, "reply_ms": 941, "synthesis_ms": 514, "audio_bytes": 81088, "voice": "Lekha", "fallback": false}
+{"language": "English", "reply": "I can’t verify that here. Would you like to speak with a team member?", "first_token_ms": 242, "reply_ms": 432, "synthesis_ms": 781, "audio_bytes": 121626, "voice": "Aman (English (India))", "fallback": false}
+{"language": "Hindi", "reply": "क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?", "first_token_ms": null, "reply_ms": 0, "synthesis_ms": 624, "audio_bytes": 124894, "voice": "Lekha", "fallback": false}
+{"language": "Telugu", "reply": "మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?", "first_token_ms": null, "reply_ms": 0, "synthesis_ms": 507, "audio_bytes": 119436, "voice": "Geeta", "fallback": false}

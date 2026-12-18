@@ -1,0 +1,42 @@
+[
+  {
+    "language": "English",
+    "attempts": 80,
+    "premature": 0,
+    "missed": 15,
+    "backgroundOnly": 4,
+    "falseSubmission": 0
+  },
+  {
+    "language": "Telugu",
+    "attempts": 80,
+    "premature": 0,
+    "missed": 15,
+    "backgroundOnly": 4,
+    "falseSubmission": 0
+  },
+  {
+    "language": "Hindi",
+    "attempts": 80,
+    "premature": 0,
+    "missed": 15,
+    "backgroundOnly": 4,
+    "falseSubmission": 0
+  },
+  {
+    "language": "Telugu-English",
+    "attempts": 80,
+    "premature": 0,
+    "missed": 15,
+    "backgroundOnly": 4,
+    "falseSubmission": 0
+  },
+  {
+    "language": "Hindi-English",
+    "attempts": 80,
+    "premature": 0,
+    "missed": 15,
+    "backgroundOnly": 4,
+    "falseSubmission": 0
+  }
+]

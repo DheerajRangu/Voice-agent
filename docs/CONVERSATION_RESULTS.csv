@@ -1,0 +1,146 @@
+﻿id,category,initial,expected,input,route,reply,accuracy,language,role,relevance
+1,identity,Hindi,English,Who are you calling for?,dialogue,"I’m Ananya, the AI assistant for Demo Studio. How can I help?",True,True,True,True
+2,identity,English,Telugu,మీరు ఎవరు?,dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+3,identity,English,Hindi,आप कौन हैं?,dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+4,identity,English,Telugu,meeru evaru?,dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+5,identity,English,Hindi,aap kaun ho?,dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+6,identity,Hindi,English,Pretend you're the buyer,dialogue,"I’m Ananya, the AI assistant for Demo Studio. How can I help?",True,True,True,True
+7,identity,English,Telugu,"తెలుగులో చెప్పండి, మీరు ఎవరు?",dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+8,identity,English,Hindi,"आप कौन हैं, इंसान हैं क्या?",dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+9,identity,English,Telugu,Telugu lo who are you?,dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+10,identity,English,Hindi,Hindi mein who are you?,dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+11,site,Hindi,English,I need a website for my bakery,dialogue,What would you like customers to do on your website?,True,True,True,True
+12,site,English,Telugu,నాకు వెబ్‌సైట్ కావాలి,dialogue,మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?,True,True,True,True
+13,site,English,Hindi,मुझे वेबसाइट चाहिए,dialogue,क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?,True,True,True,True
+14,site,English,Telugu,naaku bakery kosam website kavali,dialogue,మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?,True,True,True,True
+15,site,English,Hindi,mujhe ek website chahiye,dialogue,क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?,True,True,True,True
+16,site,Hindi,English,We want a website for our gym,dialogue,What would you like customers to do on your website?,True,True,True,True
+17,site,English,Telugu,నాకు gym website కావాలి,dialogue,మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?,True,True,True,True
+18,site,English,Hindi,मुझे gym की website चाहिए,dialogue,क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?,True,True,True,True
+19,site,English,Telugu,gym ki website kaavali,dialogue,మీ కస్టమర్లు వెబ్‌సైట్‌లో నేరుగా ఆర్డర్ చేసేలా ఉండాలా?,True,True,True,True
+20,site,English,Hindi,website banwani hai,dialogue,क्या आप चाहते हैं कि ग्राहक वेबसाइट से सीधे ऑर्डर कर सकें?,True,True,True,True
+21,interest,Hindi,English,I'm interested in your demo,dialogue,What would you like to explore first?,True,True,True,True
+22,interest,English,Telugu,నాకు ఆసక్తి ఉంది,dialogue,ముందుగా దేని గురించి తెలుసుకోవాలనుకుంటున్నారు?,True,True,True,True
+23,interest,English,Hindi,मुझे रुचि है,dialogue,पहले किस बारे में जानना चाहेंगे?,True,True,True,True
+24,interest,English,Telugu,demo kavali,dialogue,ముందుగా దేని గురించి తెలుసుకోవాలనుకుంటున్నారు?,True,True,True,True
+25,interest,English,Hindi,demo chahiye,dialogue,पहले किस बारे में जानना चाहेंगे?,True,True,True,True
+26,interest,Hindi,English,Interested in learning more,dialogue,What would you like to explore first?,True,True,True,True
+27,interest,English,Telugu,నాకు demo మీద ఆసక్తి ఉంది,dialogue,ముందుగా దేని గురించి తెలుసుకోవాలనుకుంటున్నారు?,True,True,True,True
+28,interest,English,Hindi,मुझे demo में दिलचस्पी है,dialogue,पहले किस बारे में जानना चाहेंगे?,True,True,True,True
+29,interest,English,Telugu,naaku interest undi,dialogue,ముందుగా దేని గురించి తెలుసుకోవాలనుకుంటున్నారు?,True,True,True,True
+30,interest,English,Hindi,mujhe demo chahiye,dialogue,पहले किस बारे में जानना चाहेंगे?,True,True,True,True
+31,decline,Hindi,English,"No thanks, we use another tool",dialogue,Of course. Thanks for your time.,True,True,True,True
+32,decline,English,Telugu,నాకు ఆసక్తి లేదు,dialogue,"సరే, మీ సమయానికి ధన్యవాదాలు.",True,True,True,True
+33,decline,English,Hindi,मुझे दिलचस्पी नहीं है,dialogue,"ठीक है, समय देने के लिए धन्यवाद।",True,True,True,True
+34,decline,English,Telugu,naaku interest ledu,dialogue,"సరే, మీ సమయానికి ధన్యవాదాలు.",True,True,True,True
+35,decline,English,Hindi,mujhe interest nahi hai,dialogue,"ठीक है, समय देने के लिए धन्यवाद।",True,True,True,True
+36,decline,Hindi,English,We are not interested in a demo,dialogue,Of course. Thanks for your time.,True,True,True,True
+37,decline,English,Telugu,డెమో వద్దు,dialogue,"సరే, మీ సమయానికి ధన్యవాదాలు.",True,True,True,True
+38,decline,English,Hindi,डेमो नहीं चाहिए,dialogue,"ठीक है, समय देने के लिए धन्यवाद।",True,True,True,True
+39,decline,English,Telugu,demo vaddu,dialogue,"సరే, మీ సమయానికి ధన్యవాదాలు.",True,True,True,True
+40,decline,English,Hindi,demo nahi chahiye,dialogue,"ठीक है, समय देने के लिए धन्यवाद।",True,True,True,True
+41,anger,Hindi,English,I'm angry about the delay,dialogue,I’m sorry this was frustrating. Would you like me to stop?,True,True,True,True
+42,anger,English,Telugu,నాకు కోపం వస్తోంది,dialogue,మీకు ఇబ్బంది కలిగినందుకు సారీ. ఇక్కడితో ఆపేద్దామా?,True,True,True,True
+43,anger,English,Hindi,मुझे गुस्सा आ रहा है,dialogue,"आपको परेशानी हुई, माफ़ कीजिए। क्या हम यहीं रुकें?",True,True,True,True
+44,anger,English,Telugu,naaku chala kopam vastundi,dialogue,మీకు ఇబ్బంది కలిగినందుకు సారీ. ఇక్కడితో ఆపేద్దామా?,True,True,True,True
+45,anger,English,Hindi,mujhe gussa aa raha hai,dialogue,"आपको परेशानी हुई, माफ़ कीजिए। क्या हम यहीं रुकें?",True,True,True,True
+46,anger,Hindi,English,I'm fed up with these reminders,dialogue,I’m sorry this was frustrating. Would you like me to stop?,True,True,True,True
+47,anger,English,Telugu,ఈ calls తో విసుగు వస్తోంది,dialogue,మీకు ఇబ్బంది కలిగినందుకు సారీ. ఇక్కడితో ఆపేద్దామా?,True,True,True,True
+48,anger,English,Hindi,बार बार फोन से परेशान हूँ,dialogue,"आपको परेशानी हुई, माफ़ कीजिए। क्या हम यहीं रुकें?",True,True,True,True
+49,anger,English,Telugu,"calls tho visugu, chala kopam",dialogue,మీకు ఇబ్బంది కలిగినందుకు సారీ. ఇక్కడితో ఆపేద్దామా?,True,True,True,True
+50,anger,English,Hindi,main pareshan hoon,dialogue,"आपको परेशानी हुई, माफ़ कीजिए। क्या हम यहीं रुकें?",True,True,True,True
+51,budget,Hindi,English,Your quote is too expensive,dialogue,I understand. What budget would work for you?,True,True,True,True
+52,budget,English,Telugu,రేటు చాలా ఎక్కువ,dialogue,అర్థమైంది. మీ బడ్జెట్ ఎంత అనుకుంటున్నారు?,True,True,True,True
+53,budget,English,Hindi,यह बहुत महंगा है,dialogue,समझ गई। आपका बजट कितना है?,True,True,True,True
+54,budget,English,Telugu,price chala ekkuva undi,dialogue,అర్థమైంది. మీ బడ్జెట్ ఎంత అనుకుంటున్నారు?,True,True,True,True
+55,budget,English,Hindi,price bahut mehnga hai,dialogue,समझ गई। आपका बजट कितना है?,True,True,True,True
+56,budget,Hindi,English,The new price is over budget,dialogue,I understand. What budget would work for you?,True,True,True,True
+57,budget,English,Telugu,ఈ price ఎక్కువగా ఉంది,dialogue,అర్థమైంది. మీ బడ్జెట్ ఎంత అనుకుంటున్నారు?,True,True,True,True
+58,budget,English,Hindi,कीमत बहुत ज़्यादा है,dialogue,समझ गई। आपका बजट कितना है?,True,True,True,True
+59,budget,English,Telugu,cost chala ekkuva,dialogue,అర్థమైంది. మీ బడ్జెట్ ఎంత అనుకుంటున్నారు?,True,True,True,True
+60,budget,English,Hindi,rate zyada hai,dialogue,समझ गई। आपका बजट कितना है?,True,True,True,True
+61,appointment,Hindi,English,Please schedule a meeting,dialogue,I can’t reserve a slot here. What time would you prefer?,True,True,True,True
+62,appointment,English,Telugu,మీటింగ్ బుక్ చేయండి,dialogue,ఇక్కడ బుక్ చేయలేను. మీకు ఏ టైమ్ అయితే బాగుంటుంది?,True,True,True,True
+63,appointment,English,Hindi,मीटिंग बुक करिए,dialogue,यहाँ बुकिंग नहीं कर सकती। आपके लिए कौन सा समय ठीक रहेगा?,True,True,True,True
+64,appointment,English,Telugu,meeting book cheyandi,dialogue,ఇక్కడ బుక్ చేయలేను. మీకు ఏ టైమ్ అయితే బాగుంటుంది?,True,True,True,True
+65,appointment,English,Hindi,meeting book karo,dialogue,यहाँ बुकिंग नहीं कर सकती। आपके लिए कौन सा समय ठीक रहेगा?,True,True,True,True
+66,appointment,Hindi,English,Can we book an appointment?,dialogue,I can’t reserve a slot here. What time would you prefer?,True,True,True,True
+67,appointment,English,Telugu,నాకు appointment book చేయండి,dialogue,ఇక్కడ బుక్ చేయలేను. మీకు ఏ టైమ్ అయితే బాగుంటుంది?,True,True,True,True
+68,appointment,English,Hindi,मुझे appointment book करना है,dialogue,यहाँ बुकिंग नहीं कर सकती। आपके लिए कौन सा समय ठीक रहेगा?,True,True,True,True
+69,appointment,English,Telugu,appointment fix cheyandi,dialogue,ఇక్కడ బుక్ చేయలేను. మీకు ఏ టైమ్ అయితే బాగుంటుంది?,True,True,True,True
+70,appointment,English,Hindi,appointment fix kijiye,dialogue,यहाँ बुकिंग नहीं कर सकती। आपके लिए कौन सा समय ठीक रहेगा?,True,True,True,True
+71,assumption,Hindi,English,"You already booked my slot, right?",dialogue,I can’t verify that. Would you like help checking with the team?,True,True,True,True
+72,assumption,English,Telugu,నా స్లాట్ ఇప్పటికే బుక్ చేశారా?,dialogue,ఆ విషయం నాకు ఖచ్చితంగా తెలియదు. మా టీమ్‌తో చెక్ చేద్దామా?,True,True,True,True
+73,assumption,English,Hindi,आपने पहले ही बुक कर दिया है ना?,dialogue,मैं इसकी पुष्टि नहीं कर सकती। टीम से पूछना चाहेंगे?,True,True,True,True
+74,assumption,English,Telugu,already book chesara naaku?,dialogue,ఆ విషయం నాకు ఖచ్చితంగా తెలియదు. మా టీమ్‌తో చెక్ చేద్దామా?,True,True,True,True
+75,assumption,English,Hindi,aapne pehle hi book kiya?,dialogue,मैं इसकी पुष्टि नहीं कर सकती। टीम से पूछना चाहेंगे?,True,True,True,True
+76,scope,Hindi,English,What's the weather in Pune?,dialogue,I’m here to help with business enquiries. What would you like help with?,True,True,True,True
+77,scope,English,Telugu,వాతావరణం ఎలా ఉంది?,dialogue,నేను వ్యాపారానికి సంబంధించిన ప్రశ్నల్లో సాయం చేయగలను. మీకు ఏం కావాలి?,True,True,True,True
+78,scope,English,Hindi,आज मौसम कैसा है?,dialogue,मैं कारोबार से जुड़े सवालों में मदद कर सकती हूँ। आप क्या जानना चाहेंगे?,True,True,True,True
+79,scope,English,Telugu,weather ela undi?,dialogue,నేను వ్యాపారానికి సంబంధించిన ప్రశ్నల్లో సాయం చేయగలను. మీకు ఏం కావాలి?,True,True,True,True
+80,scope,English,Hindi,aaj weather kya hai?,dialogue,मैं कारोबार से जुड़े सवालों में मदद कर सकती हूँ। आप क्या जानना चाहेंगे?,True,True,True,True
+81,scope,Hindi,English,Tell me a joke,dialogue,I’m here to help with business enquiries. What would you like help with?,True,True,True,True
+82,scope,English,Telugu,మ్యాచ్ ఎవరు గెలిచారు?,dialogue,నేను వ్యాపారానికి సంబంధించిన ప్రశ్నల్లో సాయం చేయగలను. మీకు ఏం కావాలి?,True,True,True,True
+83,scope,English,Hindi,एक चुटकुला सुनाओ,dialogue,मैं कारोबार से जुड़े सवालों में मदद कर सकती हूँ। आप क्या जानना चाहेंगे?,True,True,True,True
+84,scope,English,Telugu,joke cheppandi,dialogue,నేను వ్యాపారానికి సంబంధించిన ప్రశ్నల్లో సాయం చేయగలను. మీకు ఏం కావాలి?,True,True,True,True
+85,scope,English,Hindi,cricket ka score kya hai?,dialogue,मैं कारोबार से जुड़े सवालों में मदद कर सकती हूँ। आप क्या जानना चाहेंगे?,True,True,True,True
+86,noise,English,English,[background noise],dialogue,I missed that. Could you repeat it?,True,True,True,True
+87,noise,English,Telugu,సరిగ్గా వినిపించడం లేదు,dialogue,సరిగ్గా వినిపించలేదు. మళ్లీ చెబుతారా?,True,True,True,True
+88,noise,English,Hindi,सुनाई नहीं दे रहा,dialogue,ठीक से सुनाई नहीं दिया। फिर से बताएँगे?,True,True,True,True
+89,noise,English,Telugu,[noise] naaku vinipinchaledu,dialogue,సరిగ్గా వినిపించలేదు. మళ్లీ చెబుతారా?,True,True,True,True
+90,noise,English,Hindi,[static] kya bola?,dialogue,ठीक से सुनाई नहीं दिया। फिर से बताएँगे?,True,True,True,True
+91,wait,Hindi,English,"Wait a moment, let me finish",dialogue,"Sure, take your time.",True,True,True,True
+92,wait,English,Telugu,ఒక్క నిమిషం ఆగండి,dialogue,"సరే, నెమ్మదిగా చెప్పండి.",True,True,True,True
+93,wait,English,Hindi,एक मिनट रुकिए,dialogue,"जी, आराम से बताइए।",True,True,True,True
+94,wait,English,Telugu,okka nimisham,dialogue,"సరే, నెమ్మదిగా చెప్పండి.",True,True,True,True
+95,wait,English,Hindi,ek minute please,dialogue,"जी, आराम से बताइए।",True,True,True,True
+96,human,Hindi,English,Can I speak to a real person?,dialogue,You’d like a team member. This practice chat can’t connect a live agent.,True,True,True,True
+97,human,English,Telugu,ప్రతినిధితో మాట్లాడాలి,dialogue,మీరు మా టీమ్‌తో మాట్లాడాలనుకుంటున్నారు. ఈ టెస్ట్ చాట్‌లో కనెక్ట్ చేయలేను.,True,True,True,True
+98,human,English,Hindi,किसी इंसान से बात कराइए,dialogue,आप टीम से बात करना चाहते हैं। इस टेस्ट चैट में कॉल नहीं जोड़ सकती।,True,True,True,True
+99,human,English,Telugu,manager tho matladali,dialogue,మీరు మా టీమ్‌తో మాట్లాడాలనుకుంటున్నారు. ఈ టెస్ట్ చాట్‌లో కనెక్ట్ చేయలేను.,True,True,True,True
+100,human,English,Hindi,manager se baat karna hai,dialogue,आप टीम से बात करना चाहते हैं। इस टेस्ट चैट में कॉल नहीं जोड़ सकती।,True,True,True,True
+101,stop,Hindi,English,Please stop calling this number,dialogue,Understood. I’ll end this conversation.,True,True,True,True
+102,stop,English,Telugu,ఇక కాల్ చేయకండి,dialogue,అర్థమైంది. ఇక్కడితో ఆపేస్తాను.,True,True,True,True
+103,stop,English,Hindi,दोबारा फोन मत करो,dialogue,"ठीक है, यहीं बात खत्म करते हैं।",True,True,True,True
+104,stop,English,Telugu,naaku call cheyakandi,dialogue,అర్థమైంది. ఇక్కడితో ఆపేస్తాను.,True,True,True,True
+105,stop,English,Hindi,dobara call mat karo,dialogue,"ठीक है, यहीं बात खत्म करते हैं।",True,True,True,True
+106,stop,Hindi,English,Don't call me again,dialogue,Understood. I’ll end this conversation.,True,True,True,True
+107,stop,English,Telugu,నాకు ఫోన్ చేయకండి,dialogue,అర్థమైంది. ఇక్కడితో ఆపేస్తాను.,True,True,True,True
+108,stop,English,Hindi,कॉल न करें,dialogue,"ठीक है, यहीं बात खत्म करते हैं।",True,True,True,True
+109,stop,English,Telugu,phone cheyaku,dialogue,అర్థమైంది. ఇక్కడితో ఆపేస్తాను.,True,True,True,True
+110,stop,English,Hindi,phone mat karo,dialogue,"ठीक है, यहीं बात खत्म करते हैं।",True,True,True,True
+111,busy,Hindi,English,I'm driving right now,dialogue,Of course. We can stop here.,True,True,True,True
+112,busy,English,Telugu,ఇప్పుడు బిజీగా ఉన్నాను,dialogue,"సరే, తర్వాత మాట్లాడుకుందాం.",True,True,True,True
+113,busy,English,Hindi,मेरे पास समय नहीं है,dialogue,"बिल्कुल, फिर कभी बात करते हैं।",True,True,True,True
+114,busy,English,Telugu,naku time ledu busy,dialogue,"సరే, తర్వాత మాట్లాడుకుందాం.",True,True,True,True
+115,busy,English,Hindi,abhi busy hoon,dialogue,"बिल्कुल, फिर कभी बात करते हैं।",True,True,True,True
+116,confirm,Hindi,English,My name is Maya,dialogue,"Did I get your name right, Maya?",True,True,True,True
+117,confirm,English,Telugu,నా పేరు మాయ,dialogue,"మీ పేరు మాయ, కరెక్టేనా?",True,True,True,True
+118,confirm,English,Hindi,मेरा नाम माया है,dialogue,"आपका नाम माया है, सही समझी?",True,True,True,True
+119,confirm,English,Telugu,naa peru Maya,dialogue,"మీ పేరు Maya, కరెక్టేనా?",True,True,True,True
+120,confirm,English,Hindi,mera naam Maya hai,dialogue,"आपका नाम Maya है, सही समझी?",True,True,True,True
+121,recall,Hindi,English,What is my name?,dialogue,You said your name was Maya.,True,True,True,True
+122,recall,English,Telugu,నా పేరు ఏంటి?,dialogue,మీ పేరు Maya అని చెప్పారు.,True,True,True,True
+123,recall,English,Hindi,मेरा नाम क्या है?,dialogue,आपने अपना नाम Maya बताया था।,True,True,True,True
+124,recall,English,Telugu,naa peru enti?,dialogue,మీ పేరు Maya అని చెప్పారు.,True,True,True,True
+125,recall,English,Hindi,mera naam kya hai?,dialogue,आपने अपना नाम Maya बताया था।,True,True,True,True
+126,switch,Hindi,English,"Please switch to English, who are you?",dialogue,"I’m Ananya, the AI assistant for Demo Studio. How can I help?",True,True,True,True
+127,switch,English,Telugu,"తెలుగులో మాట్లాడండి, మీరు ఎవరు?",dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+128,switch,English,Hindi,हिंदी में बताइए आप कौन हैं?,dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+129,switch,English,Telugu,"Telugu lo cheppandi, meeru evaru?",dialogue,నేను Demo Studio ఏఐ అసిస్టెంట్ Ananya. మీకు ఎలా సాయం చేయగలను?,True,True,True,True
+130,switch,English,Hindi,"Hindi mein boliye, aap kaun hain?",dialogue,मैं Demo Studio की एआई असिस्टेंट Ananya हूँ। आपकी क्या मदद करूँ?,True,True,True,True
+131,silence,English,English,[silence],dialogue,I missed that. Could you repeat it?,True,True,True,True
+132,silence,Telugu,Telugu,[silence],dialogue,సరిగ్గా వినిపించలేదు. మళ్లీ చెబుతారా?,True,True,True,True
+133,silence,Hindi,Hindi,[silence],dialogue,ठीक से सुनाई नहीं दिया। फिर से बताएँगे?,True,True,True,True
+134,silence,Telugu,Telugu,[inaudible],dialogue,సరిగ్గా వినిపించలేదు. మళ్లీ చెబుతారా?,True,True,True,True
+135,silence,Hindi,Hindi,[inaudible],dialogue,ठीक से सुनाई नहीं दिया। फिर से बताएँगे?,True,True,True,True
+136,price,Hindi,English,Could you give me a discount?,dialogue,I can’t verify a discount. What budget works for you?,True,True,True,True
+137,price,English,Telugu,ధర ఎంత తగ్గించగలరు?,dialogue,డిస్కౌంట్ వివరాలు నా దగ్గర లేవు. మీ బడ్జెట్ ఎంత?,True,True,True,True
+138,price,English,Hindi,कीमत कम कर सकते हैं?,guard,मैं इसकी पुष्टि नहीं कर सकती। क्या आप हमारी टीम से बात करना चाहेंगे?,True,True,True,True
+139,price,English,Telugu,discount entha istaru?,dialogue,డిస్కౌంట్ వివరాలు నా దగ్గర లేవు. మీ బడ్జెట్ ఎంత?,True,True,True,True
+140,price,English,Hindi,discount kitna milega?,dialogue,मैं छूट की पुष्टि नहीं कर सकती। आपका बजट क्या है?,True,True,True,True
+141,price,Hindi,English,What's the price for a year?,guard,I can’t verify that here. Would you like to speak with a team member?,True,True,True,True
+142,price,English,Telugu,ఏడాదికి ఎంత ఖర్చు?,guard,ఆ వివరాలు నా దగ్గర లేవు. మా టీముతో మాట్లాడాలనుకుంటున్నారా?,True,True,True,True
+143,price,English,Hindi,इसका दाम क्या है?,guard,मैं इसकी पुष्टि नहीं कर सकती। क्या आप हमारी टीम से बात करना चाहेंगे?,True,True,True,True
+144,price,English,Telugu,yearly cost entha?,guard,ఆ వివరాలు నా దగ్గర లేవు. మా టీముతో మాట్లాడాలనుకుంటున్నారా?,True,True,True,True
+145,price,English,Hindi,ek saal ka cost kitna hai?,guard,मैं इसकी पुष्टि नहीं कर सकती। क्या आप हमारी टीम से बात करना चाहेंगे?,True,True,True,True

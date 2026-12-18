@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.DS_Store
+test-results/
+
+.venv/
+__pycache__/
+.pytest_cache/
+.pgdata/
+*.log
+.models/
+backups/
+*.dump
+/.mobile/
+/backend/native/voice-worker

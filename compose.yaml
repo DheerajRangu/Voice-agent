@@ -1,0 +1,64 @@
+services:
+  db:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: rrex
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "rrex", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${DB_PASSWORD:?Set DB_PASSWORD}@db/rrex
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+    command: ["python", "bootstrap.py"]
+  api:
+    build: ./backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql+psycopg://rrex_app:${APP_PASSWORD:?Set APP_PASSWORD}@db/rrex
+      APP_ORIGIN: http://localhost:8080
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8017/api/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+  backup:
+    image: pgvector/pgvector:pg15
+    profiles: ["backups"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    user: postgres
+    environment:
+      PGHOST: db
+      PGDATABASE: rrex
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      BACKUP_DIR: /var/lib/postgresql/data
+    volumes:
+      - archives:/var/lib/postgresql/data
+      - ./ops:/ops:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["while true; do sh /ops/backup.sh; sleep 86400; done"]
+volumes:
+  archives:
+  pgdata:

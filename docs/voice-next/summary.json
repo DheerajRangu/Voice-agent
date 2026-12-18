@@ -1,0 +1,463 @@
+{
+  "matrix": {
+    "English": {
+      "attempts": 100,
+      "transcribed": 100,
+      "meanWER": 10.46,
+      "exact": 62,
+      "highConfidenceWrong": 0,
+      "outcomes": {
+        "generated": 100
+      },
+      "errors": {},
+      "firstPCM": {
+        "generated": [
+          100,
+          399.0,
+          452,
+          522
+        ]
+      },
+      "generatedStages": {
+        "asr": [
+          100,
+          48.0,
+          73,
+          83
+        ],
+        "token": [
+          100,
+          116.0,
+          133,
+          185
+        ],
+        "phrase": [
+          100,
+          258.5,
+          305,
+          323
+        ],
+        "tts": [
+          100,
+          82.0,
+          98,
+          107
+        ]
+      },
+      "repeatedMax": 10,
+      "coldGenerated": [
+        1,
+        3583,
+        3583,
+        3583
+      ],
+      "warmGenerated": [
+        99,
+        399,
+        452,
+        522
+      ]
+    },
+    "Hindi": {
+      "attempts": 100,
+      "transcribed": 100,
+      "meanWER": 55.33,
+      "exact": 0,
+      "highConfidenceWrong": 7,
+      "outcomes": {
+        "generated": 83,
+        "policy": 7,
+        "failure": 7,
+        "repair": 3
+      },
+      "errors": {
+        "unclear": 7
+      },
+      "firstPCM": {
+        "generated": [
+          83,
+          1190,
+          2326,
+          2499
+        ],
+        "policy": [
+          7,
+          437,
+          521,
+          521
+        ],
+        "repair": [
+          3,
+          1352,
+          1876,
+          1876
+        ]
+      },
+      "generatedStages": {
+        "asr": [
+          83,
+          345,
+          609,
+          1410
+        ],
+        "token": [
+          83,
+          165,
+          406,
+          493
+        ],
+        "phrase": [
+          83,
+          760,
+          1102,
+          1271
+        ],
+        "tts": [
+          83,
+          80,
+          159,
+          366
+        ]
+      },
+      "repeatedMax": 21,
+      "coldGenerated": null,
+      "warmGenerated": [
+        83,
+        1190,
+        2326,
+        2499
+      ]
+    },
+    "Telugu": {
+      "attempts": 100,
+      "transcribed": 100,
+      "meanWER": 48.21,
+      "exact": 1,
+      "highConfidenceWrong": 50,
+      "outcomes": {
+        "repair": 15,
+        "generated": 81,
+        "failure": 4
+      },
+      "errors": {
+        "unclear": 3,
+        "empty": 1
+      },
+      "firstPCM": {
+        "repair": [
+          15,
+          4185,
+          5689,
+          6249
+        ],
+        "generated": [
+          81,
+          3930,
+          5643,
+          6176
+        ]
+      },
+      "generatedStages": {
+        "asr": [
+          81,
+          2348,
+          3010,
+          3080
+        ],
+        "token": [
+          81,
+          465,
+          975,
+          1284
+        ],
+        "phrase": [
+          81,
+          1361,
+          2275,
+          2727
+        ],
+        "tts": [
+          81,
+          105,
+          620,
+          857
+        ]
+      },
+      "repeatedMax": 42,
+      "coldGenerated": [
+        1,
+        5907,
+        5907,
+        5907
+      ],
+      "warmGenerated": [
+        80,
+        3920.5,
+        5435,
+        6176
+      ]
+    },
+    "Telugu-English": {
+      "attempts": 100,
+      "transcribed": 100,
+      "meanWER": 109.9,
+      "exact": 0,
+      "highConfidenceWrong": 58,
+      "outcomes": {
+        "failure": 31,
+        "repair": 3,
+        "generated": 66
+      },
+      "errors": {
+        "empty": 12,
+        "unclear": 19
+      },
+      "firstPCM": {
+        "repair": [
+          3,
+          3883,
+          3953,
+          3953
+        ],
+        "generated": [
+          66,
+          3849.5,
+          6618,
+          10710
+        ]
+      },
+      "generatedStages": {
+        "asr": [
+          66,
+          2152.0,
+          3150,
+          3778
+        ],
+        "token": [
+          66,
+          504.0,
+          913,
+          1829
+        ],
+        "phrase": [
+          66,
+          1504.5,
+          2874,
+          3982
+        ],
+        "tts": [
+          66,
+          112.5,
+          802,
+          1332
+        ]
+      },
+      "repeatedMax": 33,
+      "coldGenerated": null,
+      "warmGenerated": [
+        66,
+        3849.5,
+        6618,
+        10710
+      ]
+    },
+    "Hindi-English": {
+      "attempts": 100,
+      "transcribed": 100,
+      "meanWER": 68.95,
+      "exact": 0,
+      "highConfidenceWrong": 6,
+      "outcomes": {
+        "generated": 77,
+        "policy": 5,
+        "repair": 8,
+        "failure": 10
+      },
+      "errors": {
+        "unclear": 9,
+        "empty": 1
+      },
+      "firstPCM": {
+        "generated": [
+          77,
+          1327,
+          2585,
+          2903
+        ],
+        "policy": [
+          5,
+          467,
+          524,
+          524
+        ],
+        "repair": [
+          8,
+          1065.5,
+          1410,
+          1410
+        ]
+      },
+      "generatedStages": {
+        "asr": [
+          77,
+          427,
+          1650,
+          1692
+        ],
+        "token": [
+          77,
+          171,
+          438,
+          480
+        ],
+        "phrase": [
+          77,
+          765,
+          1119,
+          1170
+        ],
+        "tts": [
+          77,
+          87,
+          120,
+          141
+        ]
+      },
+      "repeatedMax": 29,
+      "coldGenerated": null,
+      "warmGenerated": [
+        77,
+        1327,
+        2585,
+        2903
+      ]
+    }
+  },
+  "before": {
+    "English": {
+      "total": [
+        2,
+        3445.0,
+        4307,
+        4307
+      ],
+      "routes": {
+        "unclassified": 2
+      }
+    },
+    "Hindi": {
+      "total": [
+        2,
+        5098.5,
+        7052,
+        7052
+      ],
+      "routes": {
+        "unclassified": 2
+      }
+    },
+    "Telugu": {
+      "total": [
+        2,
+        6408.0,
+        8066,
+        8066
+      ],
+      "routes": {
+        "unclassified": 2
+      }
+    },
+    "Mixed": {
+      "total": [
+        2,
+        4160.5,
+        4332,
+        4332
+      ],
+      "routes": {
+        "unclassified": 2
+      }
+    },
+    "Hindi-English": {
+      "total": [
+        2,
+        5638.5,
+        8652,
+        8652
+      ],
+      "routes": {
+        "unclassified": 2
+      }
+    }
+  },
+  "after": {
+    "English": {
+      "total": [
+        2,
+        1101.5,
+        1220,
+        1220
+      ],
+      "routes": {
+        "generated": 2
+      }
+    },
+    "Hindi": {
+      "total": [
+        2,
+        2966.5,
+        3137,
+        3137
+      ],
+      "routes": {
+        "generated": 2
+      }
+    },
+    "Telugu": {
+      "total": [
+        2,
+        3800.5,
+        4044,
+        4044
+      ],
+      "routes": {
+        "repair": 2
+      }
+    },
+    "Mixed": {
+      "total": [
+        2,
+        3901.5,
+        3946,
+        3946
+      ],
+      "routes": {
+        "repair": 2
+      }
+    },
+    "Hindi-English": {
+      "total": [
+        2,
+        5322.0,
+        8835,
+        8835
+      ],
+      "routes": {
+        "generated": 2
+      }
+    }
+  },
+  "cache": {
+    "Hindi-English": {
+      "total": [
+        3,
+        729,
+        776,
+        776
+      ],
+      "routes": {
+        "policy": 3
+      }
+    }
+  }
+}
