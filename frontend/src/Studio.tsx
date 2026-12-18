@@ -22,7 +22,13 @@ import {
   type Source,
   type Call,
 } from "./store";
-import { BargeIn } from "./activity";
+import {
+  type LocalInput,
+  createInput,
+  localLanguages,
+  speechError,
+} from "./studioInput";
+import { BargeIn, ignoreRecognition } from "./activity";
 import { account } from "./Account";
 const Orb = lazy(() => import("./Orb").then((m) => ({ default: m.Orb })));
 import {
@@ -35,6 +41,20 @@ import {
   type Listener,
   type Message,
 } from "./voice";
+import { demoReply } from "./demoDialogue";
+import { gymSummary, type GymBrief } from "./demoGym";
+import demoLines from "./teluguDemo.json";
+const clips = import.meta.glob<string>("./generated-telugu/*.wav", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+function demoClip(name: string, key: string) {
+  return clips[`./generated-telugu/${name}-${key}.wav`];
+}
+const demoVoices = ["Sravani", "Bhavana", "Lakshmi"].filter((name) =>
+  Object.keys(demoLines).every((key) => demoClip(name, key)),
+);
 function Citation({ source }: { source?: Source }) {
   return source ? (
     <small>
@@ -55,7 +75,8 @@ export function Report({ call: c }: { call: Call }) {
       <p>{c.result}</p>
       <p>
         Customer requests ·{" "}
-        {c.lines.filter((x) => x.startsWith("You")).join(" / ") ||
+        {c.requirements ||
+          c.lines.filter((x) => x.startsWith("You")).join(" / ") ||
           "None captured"}
       </p>
       <details open>
@@ -80,6 +101,37 @@ export function Studio() {
     [audio, sound] = useState(true),
     [report, end] = useState<Call>(),
     [draft, type] = useState("");
+  const micInput = useRef<LocalInput | null>(null);
+  const micChoice = useRef("");
+  const inputMeter = useRef<HTMLMeterElement>(null);
+  const [microphones, listMics] = useState<MediaDeviceInfo[]>([]);
+  const [micId, displayMic] = useState("");
+  const teluguEngine = useRef("Whisper");
+  const previewAudio = useRef<HTMLAudioElement | null>(null);
+  const [previewing, markPreview] = useState(false);
+  function stopPreview() {
+    previewAudio.current?.pause();
+    previewAudio.current = null;
+    markPreview(false);
+  }
+  function previewVoice() {
+    if (previewAudio.current) {
+      stopPreview();
+      return;
+    }
+    const clip = new Audio(demoClip(preset, "site"));
+    previewAudio.current = clip;
+    markPreview(true);
+    const done = () => {
+      if (previewAudio.current === clip) stopPreview();
+    };
+    clip.onended = done;
+    clip.onerror = done;
+    void clip.play().catch(done);
+  }
+  const availableInput = useRef<string[]>([]);
+  const preferLocal = useRef(false);
+  const [inputLabel, labelInput] = useState("");
   const level = useRef(0),
     stream = useRef<MediaStream | null>(null),
     cleanup = useRef(() => {}),
@@ -93,10 +145,23 @@ export function Studio() {
     [ready, status] = useState<boolean>(),
     [interim, partial] = useState(""),
     [detected, detect] = useState(false),
+    [quietMic, showQuietMic] = useState(false),
     [auto, automatic] = useState(true),
     [currentLang, showLang] = useState(language),
     [timing, measure] = useState(""),
     [retry, last] = useState("");
+  const [voices, setVoices] = useState<string[]>(account ? [] : demoVoices);
+  const [preset, setPreset] = useState("Sravani");
+  const neural = useRef<AudioContext | null>(null);
+  const [handsFree, setHandsFree] = useState(true);
+  const autoListen = useRef(true);
+  const playbackText = useRef("");
+  const echoUntil = useRef(0);
+  const recentPlayback = () =>
+    performance.now() < echoUntil.current ? playbackText.current : "";
+  const stopSpeech = useRef(() => {});
+  const script = useRef<ReturnType<typeof demoReply>["key"][]>([]);
+  const brief = useRef<GymBrief | undefined>(undefined);
   const sources = useRef<Record<number, Source>>({});
   const pending = useRef<AbortController | null>(null),
     lang = useRef(language),
@@ -112,6 +177,7 @@ export function Studio() {
       .then(async (r) => {
         if (!r.ok) throw Error();
         const info = await r.json();
+        setVoices(info.teluguVoices ?? []);
         nameEngine(info.model?.startsWith("gemini-") ? "Gemini" : "Local AI");
         status(info.ready === true);
       })
@@ -131,26 +197,46 @@ export function Studio() {
   }
   const active = state !== "Idle",
     index = languages.indexOf(language);
-  function interrupt() {
+  function interrupt(preserveOnset = false) {
     token.current++;
     busy.current = false;
     pending.current?.abort();
     pending.current = null;
     partial("");
+    showQuietMic(false);
+    detect(false);
+    if (!preserveOnset) micInput.current?.cancel();
     const old = recognizer.current;
     recognizer.current = null;
     old?.abort();
+    if (echoUntil.current === Infinity)
+      echoUntil.current = performance.now() + 4000;
+    stopSpeech.current();
+    stopSpeech.current = () => {};
     window.speechSynthesis?.cancel();
   }
   function stop() {
     session.current++;
     interrupt();
+    void neural.current?.close();
+    neural.current = null;
+    releaseMic();
+  }
+  function releaseMic() {
+    micInput.current?.close();
+    micInput.current = null;
     cleanup.current();
     cleanup.current = () => {};
     stream.current = null;
     level.current = 0;
   }
-  useEffect(() => () => stop(), []);
+  useEffect(
+    () => () => {
+      previewAudio.current?.pause();
+      stop();
+    },
+    [],
+  );
   useEffect(() => {
     if (active) {
       const id = setInterval(
@@ -160,17 +246,86 @@ export function Studio() {
       return () => clearInterval(id);
     }
   }, [active]);
-  function listen() {
-    interrupt();
+  function listen(bargeIn = false, manual = false) {
+    interrupt(bargeIn);
     if (textMode.current) return set("Text");
     if (silent.current) return set("Muted");
     const C = Recognition;
+    const input = micInput.current;
+    const canUseLocal = input && availableInput.current.includes(lang.current);
+    // A retry or language switch must not enable browser recognition when
+    // the user explicitly disabled automatic voice turns.
+    if (!autoListen.current && !(manual && canUseLocal)) {
+      return set("Manual");
+    }
+    if (
+      stream.current &&
+      canUseLocal &&
+      (manual || preferLocal.current || !C || lang.current === "Telugu")
+    ) {
+      const current = token.current;
+      labelInput(
+        "Local " +
+          (lang.current === "Telugu" ? teluguEngine.current : "Whisper"),
+      );
+      set(manual ? "Recording" : "Listening");
+      input.listen(
+        lang.current,
+        (speaking, waiting) => {
+          if (current !== token.current) return;
+          detect(speaking);
+          showQuietMic(waiting);
+        },
+        () => set("Transcribing"),
+        (text, ms, engine) => {
+          if (current !== token.current) return;
+          if (engine && lang.current === "Telugu")
+            teluguEngine.current = engine;
+          if (!ignoreRecognition(text, manual ? "" : recentPlayback())) {
+            void send(text, false, ms);
+            return;
+          }
+          listen();
+          if (manual && !text) {
+            partial(
+              lang.current === "Telugu"
+                ? "సరిగ్గా వినిపించలేదు. మళ్లీ చెబుతారా?"
+                : "I didn’t catch that. Please repeat.",
+            );
+          }
+        },
+        (message) => {
+          if (current !== token.current) return;
+          set("Error");
+          warn(message);
+        },
+        manual,
+      );
+      return;
+    }
+    labelInput("Browser speech");
     if (!stream.current || !C) {
       set("Text");
       if (stream.current) warn("Speech recognition unavailable. Type below.");
       return;
     }
-    const r = new C();
+    function failed(code: string) {
+      if (canUseLocal && !["not-allowed", "audio-capture"].includes(code)) {
+        preferLocal.current = true;
+        listen();
+        return;
+      }
+      interrupt();
+      set("Error");
+      warn(speechError(code));
+    }
+    let r: Listener;
+    try {
+      r = new C();
+    } catch {
+      failed("start");
+      return;
+    }
     recognizer.current = r;
     set("Listening");
     r.lang = locales[languages.indexOf(lang.current)];
@@ -185,6 +340,10 @@ export function Studio() {
         return;
       }
       const text = result[0].transcript.trim();
+      if (ignoreRecognition(text, recentPlayback())) {
+        listen();
+        return;
+      }
       if (text)
         void send(
           text,
@@ -193,10 +352,11 @@ export function Studio() {
         );
     };
     r.onerror = (e) => {
-      if (recognizer.current === r && e.error !== "no-speech") {
-        interrupt();
-        set("Error");
-        warn("Speech input unavailable. Type below or retry.");
+      if (
+        recognizer.current === r &&
+        (e.error !== "no-speech" || canUseLocal)
+      ) {
+        failed(e.error);
       }
     };
     r.onend = () => {
@@ -208,34 +368,40 @@ export function Studio() {
     try {
       r.start();
     } catch {
-      interrupt();
-      set("Error");
-      warn("Unable to listen. Type below.");
+      failed("start");
     }
   }
   function playback(id: number, started: number) {
-    const waiting: SpeechSynthesisUtterance[] = [];
+    const waiting: (() => void)[] = [];
     const playNext = () => {
       if (id !== token.current) return;
       const next = waiting.shift();
-      if (next) window.speechSynthesis.speak(next);
+      next?.();
     };
     let queued = 0,
       complete = false,
       audible = false;
     function resume() {
-      if (id === token.current && complete && !queued) listen();
+      if (id === token.current && complete && !queued) {
+        listen();
+      }
     }
     return {
       sentence(text: string, source?: Source) {
         if (id !== token.current) return;
         if (source) sources.current[turns.current.length] = source;
         add("assistant", text);
-        if (!speaker.current || !window.speechSynthesis) return;
+        if (!speaker.current) return;
+        const org = account?.org;
+        const ctx =
+          lang.current === "Telugu" && voices.includes(preset)
+            ? neural.current
+            : null;
+        if (!ctx && !window.speechSynthesis) return;
         const queuedAt = performance.now();
-        const u = utterance(text, lang.current, agent);
+        const language = lang.current;
         queued++;
-        u.onstart = () => {
+        const startedPlaying = () => {
           if (id !== token.current) return;
           if (!audible && started)
             measure(
@@ -249,13 +415,15 @@ export function Studio() {
                 " ms",
             );
           audible = true;
+          playbackText.current = text;
+          echoUntil.current = Infinity;
         };
-        u.onend = () => {
+        const ended = () => {
           queued--;
           if (queued) setTimeout(playNext, 130);
           resume();
         };
-        u.onerror = () => {
+        const failed = () => {
           if (id !== token.current) return;
           warn("Voice output unavailable. Read the transcript.");
           queued--;
@@ -263,7 +431,63 @@ export function Studio() {
           resume();
         };
         set("Speaking");
-        waiting.push(u);
+        waiting.push(() => {
+          if (!ctx) {
+            const u = utterance(text, language, agent);
+            u.onstart = startedPlaying;
+            u.onend = ended;
+            u.onerror = failed;
+            window.speechSynthesis.speak(u);
+            return;
+          }
+          const controller = new AbortController();
+          let source: AudioBufferSourceNode | undefined;
+          stopSpeech.current = () => {
+            controller.abort();
+            source?.stop();
+          };
+          void (async () => {
+            const key = Object.entries(demoLines).find(
+              ([, line]) => line === text,
+            )?.[0];
+            if (!org && !key) throw Error("Unknown demo line");
+            const result = !org
+              ? await fetch(demoClip(preset, key!), {
+                  signal: controller.signal,
+                })
+              : await fetch("/api/voice/telugu", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-Rrex": "1",
+                    "X-Workspace": String(org),
+                  },
+                  signal: controller.signal,
+                  body: JSON.stringify({ text, voice: preset }),
+                });
+            if (!result.ok) throw Error("Speech unavailable");
+            const buffer = await ctx.decodeAudioData(
+              await result.arrayBuffer(),
+            );
+            if (id !== token.current) return;
+            source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.onended = () => {
+              if (id === token.current) {
+                stopSpeech.current = () => {};
+                ended();
+              }
+            };
+            micInput.current?.echo.start(
+              buffer.getChannelData(0),
+              buffer.sampleRate,
+              performance.now(),
+            );
+            source.start();
+            startedPlaying();
+          })().catch(failed);
+        });
         if (queued === 1) {
           if (audible) setTimeout(playNext, 130);
           else playNext();
@@ -293,9 +517,16 @@ export function Studio() {
       .join(" ");
     const result = optOut.test(request)
       ? "Opt-out requested · Do not follow up."
-      : /meeting|demo|book|మీటింగ్|बैठक|मीटिंग/i.test(request)
-        ? "Meeting enquiry · Verify intent, consent and availability before follow-up."
-        : "Unqualified · Review conversation before any follow-up.";
+      : !local &&
+          script.current.includes("human") &&
+          script.current.lastIndexOf("human") >
+            script.current.lastIndexOf("decline")
+        ? "Human assistance requested · Demo only. No transfer or message sent."
+        : brief.current && !script.current.includes("meeting")
+          ? "Gym app enquiry · Review the requirements. No follow-up scheduled."
+          : /meeting|demo|book|మీటింగ్|बैठक|मीटिंग/i.test(request)
+            ? "Meeting enquiry · Verify intent, consent and availability before follow-up."
+            : "Unqualified · Review conversation before any follow-up.";
     const call = {
       agent,
       language: lang.current,
@@ -303,6 +534,7 @@ export function Studio() {
       date: new Date().toLocaleString(),
       duration: Math.floor((Date.now() - startTime.current) / 1000),
       lines: history,
+      requirements: brief.current ? gymSummary(brief.current) : undefined,
       sources: sources.current,
       result,
     };
@@ -389,24 +621,22 @@ export function Studio() {
       return;
     }
     setTimeout(() => {
-      if (id === token.current)
-        say(
-          (history.length > 2 || /price|cost|meeting|book/i.test(value)
-            ? [
-                "I can’t confirm that here. Would you like help from our team?",
-                "మా బృందంతో మాట్లాడాలనుకుంటున్నారా?",
-                "क्या आप हमारी टीम से बात करना चाहेंगे?",
-              ]
-            : [
-                "What would you like our team to help you with?",
-                "మీకు ఎలాంటి సహాయం కావాలి?",
-                "आपको किस तरह की सहायता चाहिए?",
-              ])[index],
-        );
-    }, 650);
+      if (id !== token.current) return;
+      const reply = demoReply(text, index, script.current, brief.current);
+      brief.current = reply.brief;
+      script.current.push(reply.key);
+      say(reply.text);
+    }, 300);
   }
   async function start(textOnly = false) {
+    stopPreview();
     stop();
+    if (!textOnly && voices.includes(preset) && window.AudioContext) {
+      neural.current = new AudioContext();
+      void neural.current
+        .resume()
+        .catch(() => warn("Enable browser audio and retry."));
+    }
     const id = session.current;
     end(undefined);
     log([]);
@@ -416,6 +646,9 @@ export function Studio() {
     mute(textOnly);
     silent.current = textOnly;
     turns.current = [];
+    script.current = [];
+    brief.current = undefined;
+    playbackText.current = "";
     sources.current = {};
 
     speechEnded.current = 0;
@@ -427,74 +660,12 @@ export function Studio() {
     textMode.current = textOnly;
     sound(!textOnly);
     speaker.current = !textOnly;
+    labelInput("");
+    preferLocal.current = false;
+    availableInput.current = [];
     set("Connecting");
-    if (!textOnly)
-      try {
-        const mic = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-        if (session.current !== id) {
-          mic.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        stream.current = mic;
-        cleanup.current = () => mic.getTracks().forEach((t) => t.stop());
-        const ctx = new AudioContext();
-        cleanup.current = () => {
-          void ctx.close();
-          mic.getTracks().forEach((t) => t.stop());
-        };
-        const meter = ctx.createAnalyser();
-        ctx.createMediaStreamSource(mic).connect(meter);
-        const samples = new Uint8Array(512),
-          activity = new Activity(),
-          detector = new BargeIn();
-
-        const timer = setInterval(() => {
-          meter.getByteTimeDomainData(samples);
-          level.current = Math.min(
-            1,
-            Math.sqrt(samples.reduce((s, v) => s + (v - 128) ** 2, 0) / 512) /
-              22,
-          );
-          if (silent.current) level.current = 0;
-          const was = activity.speaking,
-            voice = activity.sample(level.current);
-          if (was !== voice) {
-            detect(voice);
-            if (!busy.current)
-              speechEnded.current = voice ? 0 : performance.now() - 180;
-          }
-          if (
-            detector.sample(
-              busy.current && barge.current && !silent.current,
-              level.current,
-            )
-          ) {
-            const at = performance.now();
-            listen();
-            performance.measure("rrex.interruptDispatch", {
-              start: at,
-              end: performance.now(),
-            });
-          }
-        }, 20);
-        cleanup.current = () => {
-          clearInterval(timer);
-          void ctx.close();
-          mic.getTracks().forEach((t) => t.stop());
-        };
-      } catch {
-        if (session.current !== id) return;
-        cleanup.current();
-        cleanup.current = () => {};
-        stream.current = null;
-        warn("Microphone unavailable. Type a message or retry.");
-      }
+    if (!textOnly) await connectMic(id);
+    if (id !== session.current) return;
     say(
       [
         "Hello, I’m " +
@@ -502,7 +673,9 @@ export function Studio() {
           ", an AI assistant from " +
           company +
           ". Is this a good time to speak?",
-        `హలో, నేను ${agent}. ${company} నుంచి మాట్లాడుతున్న ఏ ఐ అసిస్టెంట్‌ని. ఇప్పుడు కాసేపు మాట్లాడొచ్చా?`,
+        !account && Object.hasOwn(demoLines, agent)
+          ? demoLines[agent as keyof typeof demoLines]
+          : `హలో అండి, నేను ${company} AI అసిస్టెంట్ ${agent}. ఓ నిమిషం మాట్లాడొచ్చా?`,
         "नमस्ते, मैं " +
           agent +
           ", " +
@@ -511,6 +684,157 @@ export function Studio() {
       ][index],
     );
   }
+  async function retryMic(deviceId = micChoice.current) {
+    micChoice.current = deviceId;
+    interrupt();
+    releaseMic();
+    const id = ++session.current;
+    warn("");
+    mute(false);
+    silent.current = false;
+    set("Connecting");
+    await connectMic(id);
+    if (session.current !== id) return;
+    if (stream.current) listen();
+    else set("Error");
+  }
+  async function connectMic(id: number) {
+    try {
+      const localCheck = localLanguages();
+      const mic = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          ...(micChoice.current
+            ? { deviceId: { exact: micChoice.current } }
+            : {}),
+          channelCount: { ideal: 1 },
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      if (session.current !== id) {
+        mic.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      stream.current = mic;
+      const track = mic.getAudioTracks()[0];
+      displayMic(track.getSettings().deviceId ?? micChoice.current);
+      const refreshDevices = () => {
+        void navigator.mediaDevices
+          .enumerateDevices()
+          .then((devices) => {
+            if (session.current === id && stream.current === mic)
+              listMics(
+                devices.filter(
+                  (device) => device.kind === "audioinput" && device.deviceId,
+                ),
+              );
+          })
+          .catch(() => {});
+      };
+      refreshDevices();
+      cleanup.current = () => mic.getTracks().forEach((t) => t.stop());
+      const { languages: supported, teluguEngine: engine } = await localCheck;
+      if (session.current !== id) return;
+      teluguEngine.current = engine ?? "Whisper";
+      const ctx = new AudioContext(
+        supported.length ? { sampleRate: 16000 } : {},
+      );
+      cleanup.current = () => {
+        void ctx.close();
+        mic.getTracks().forEach((t) => t.stop());
+      };
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      const meter = ctx.createAnalyser();
+      const source = ctx.createMediaStreamSource(mic);
+      source.connect(meter);
+      const canInterrupt = () =>
+        busy.current && barge.current && !silent.current && autoListen.current;
+      const interruptForSpeech = () => {
+        if (!canInterrupt()) return;
+        const at = performance.now();
+        listen(true);
+        performance.measure("rrex.interruptDispatch", {
+          start: at,
+          end: performance.now(),
+        });
+      };
+      if (supported.length && ctx.audioWorklet) {
+        try {
+          const input = await createInput(ctx, source, interruptForSpeech);
+          if (session.current !== id) {
+            input.close();
+            return;
+          }
+          micInput.current = input;
+          availableInput.current = supported;
+        } catch {
+          if (session.current !== id) return;
+        }
+      }
+      mic.getAudioTracks()[0]?.addEventListener("ended", () => {
+        if (session.current !== id) return;
+        interrupt();
+        releaseMic();
+        set("Error");
+        warn("Microphone disconnected. Reconnect it and retry, or type below.");
+      });
+      navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+      meter.fftSize = 512;
+      const samples = new Float32Array(512),
+        activity = new Activity(),
+        detector = new BargeIn();
+
+      const timer = setInterval(() => {
+        meter.getFloatTimeDomainData(samples);
+        const rms = silent.current
+          ? 0
+          : Math.sqrt(samples.reduce((s, v) => s + v * v, 0) / samples.length);
+        level.current = Math.min(1, (rms * 128) / 22);
+        if (inputMeter.current)
+          inputMeter.current.value = Math.max(
+            0,
+            1 + Math.log10(Math.max(0.0001, rms)) / 4,
+          );
+        micInput.current?.preroll(canInterrupt());
+        const was = activity.speaking,
+          voice = activity.sample(level.current);
+        if (was !== voice) {
+          if (recognizer.current) detect(voice);
+          if (!busy.current)
+            speechEnded.current = voice ? 0 : performance.now() - 180;
+        }
+        if (!micInput.current && detector.sample(canInterrupt(), level.current))
+          interruptForSpeech();
+      }, 20);
+      cleanup.current = () => {
+        clearInterval(timer);
+        navigator.mediaDevices.removeEventListener(
+          "devicechange",
+          refreshDevices,
+        );
+        void ctx.close();
+        mic.getTracks().forEach((t) => t.stop());
+      };
+    } catch (e) {
+      if (session.current !== id) return;
+      releaseMic();
+      if (e instanceof DOMException && e.name === "NotAllowedError")
+        warn(speechError("not-allowed"));
+      else if (micChoice.current) {
+        micChoice.current = "";
+        displayMic("");
+        warn(
+          "Selected microphone unavailable. Retry to use the browser default.",
+        );
+      } else warn("Microphone unavailable. Type a message or retry.");
+    }
+  }
+  const localMic = Boolean(
+    stream.current &&
+    micInput.current &&
+    availableInput.current.includes(currentLang),
+  );
   return (
     <div className={"studio " + (active ? "active" : "")}>
       <Suspense
@@ -529,17 +853,68 @@ export function Studio() {
         <section className="conversation">
           <h2>
             {agent} · {currentLang} · {seconds}s
+            {currentLang === "Telugu" &&
+              audio &&
+              (neural.current && voices.includes(preset)
+                ? " · " + preset + (account ? " · Neural" : " · Neural demo")
+                : " · Device voice")}
           </h2>
           <p role="status">
             {local ? engineName + " test" : "Demo Mode"} · {state}{" "}
             {muted && !textMode.current && " · Mic off"}{" "}
+            {inputLabel &&
+              ["Listening", "Transcribing"].includes(state) &&
+              " · " + inputLabel}
             {detected && state === "Listening" && " · Voice detected"}
+            {state === "Recording" && " · Speak now, up to 13 seconds"}
+            {state === "Manual" &&
+              (localMic
+                ? " · Choose Talk manually to speak"
+                : " · Type below or enable Auto-listen")}
           </p>
-          {error && (
+          {localMic && (
+            <div className="mic-input">
+              <Mic size={17} aria-hidden="true" />
+              <select
+                aria-label="Microphone"
+                value={micId}
+                disabled={
+                  muted || !["Listening", "Manual", "Error"].includes(state)
+                }
+                onChange={(event) => {
+                  preferLocal.current = true;
+                  void retryMic(event.target.value);
+                }}
+              >
+                {!microphones.some((d) => d.deviceId === micId) && (
+                  <option value={micId}>
+                    {stream.current?.getAudioTracks()[0]?.label ||
+                      "Default microphone"}
+                  </option>
+                )}
+                {microphones.map((device, i) => (
+                  <option key={device.deviceId} value={device.deviceId}>
+                    {device.label || "Microphone " + (i + 1)}
+                  </option>
+                ))}
+              </select>
+              <meter
+                aria-label="Microphone level"
+                min={0}
+                max={1}
+                ref={inputMeter}
+              />
+            </div>
+          )}
+          {(error || quietMic) && (
             <p>
-              {error}{" "}
+              {error ||
+                "No speech detected yet. Check the mic level or try Talk manually."}{" "}
               {retry ? (
                 <button onClick={() => send(retry, true)}>Retry turn</button>
+              ) : !textMode.current &&
+                (quietMic || state === "Error" || !stream.current) ? (
+                <button onClick={() => retryMic()}>Retry microphone</button>
               ) : (
                 <button onClick={() => start(textMode.current)}>Restart</button>
               )}
@@ -571,8 +946,29 @@ export function Studio() {
             >
               Audio {audio ? "on" : "off"}
             </button>
+            {localMic && ["Listening", "Manual"].includes(state) && (
+              <button
+                onClick={() => {
+                  warn("");
+                  listen(false, true);
+                }}
+              >
+                Talk manually
+              </button>
+            )}
+            {state === "Recording" && (
+              <>
+                <button
+                  className="primary"
+                  onClick={() => micInput.current?.submit()}
+                >
+                  Send voice
+                </button>
+                <button onClick={() => listen()}>Cancel</button>
+              </>
+            )}
             {["Speaking", "Thinking"].includes(state) && (
-              <button onClick={listen}>Interrupt</button>
+              <button onClick={() => listen()}>Interrupt</button>
             )}
             <button className="danger" onClick={() => finish()}>
               <PhoneOff />
@@ -582,7 +978,24 @@ export function Studio() {
           {state === "Connecting" && (
             <button onClick={() => start(true)}>Continue with text</button>
           )}
-          {stream.current && (
+          {stream.current && !textMode.current && (localMic || !handsFree) && (
+            <label>
+              <input
+                type="checkbox"
+                style={{ width: "auto" }}
+                checked={handsFree}
+                disabled={state === "Recording" || state === "Connecting"}
+                onChange={(event) => {
+                  autoListen.current = event.target.checked;
+                  setHandsFree(event.target.checked);
+                  if (["Manual", "Listening", "Transcribing"].includes(state))
+                    listen();
+                }}
+              />{" "}
+              Auto-listen
+            </label>
+          )}
+          {stream.current && handsFree && (
             <label>
               <input
                 style={{ width: "auto" }}
@@ -654,13 +1067,14 @@ export function Studio() {
                 <select
                   aria-label={i ? "Language" : "Agent"}
                   value={i ? language : agent}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    stopPreview();
                     save(
                       i
                         ? { language: e.target.value }
                         : { agent: e.target.value },
-                    )
-                  }
+                    );
+                  }}
                 >
                   {list.map((v) => (
                     <option key={v}>{v}</option>
@@ -670,14 +1084,49 @@ export function Studio() {
               </label>
             ))}
           </div>
-          {account && (
+          {(account || language === "Telugu") && (
             <div className="source">
-              <button aria-pressed={local} onClick={() => choose(true)}>
-                {engineName}
-              </button>
-              <button aria-pressed={!local} onClick={() => choose(false)}>
-                Scripted demo
-              </button>
+              {account && (
+                <button aria-pressed={local} onClick={() => choose(true)}>
+                  {engineName}
+                </button>
+              )}
+              {language === "Telugu" && voices.length > 0 && (
+                <select
+                  aria-label="Telugu voice"
+                  value={preset}
+                  onChange={(e) => {
+                    stopPreview();
+                    setPreset(e.target.value);
+                  }}
+                >
+                  {voices.map((name) => (
+                    <option key={name} value={name}>
+                      {name} · Neural
+                    </option>
+                  ))}
+                  <option value="">Device voice</option>
+                </select>
+              )}
+              {language === "Telugu" &&
+                voices.includes(preset) &&
+                demoClip(preset, "site") && (
+                  <button onClick={previewVoice}>
+                    {previewing ? "Stop preview" : "Preview voice"}
+                  </button>
+                )}
+              {language === "Telugu" && !voices.length && (
+                <small>
+                  {account && ready === undefined
+                    ? "Checking voices…"
+                    : "Device voice · Neural voices unavailable"}
+                </small>
+              )}
+              {account && (
+                <button aria-pressed={!local} onClick={() => choose(false)}>
+                  Scripted demo
+                </button>
+              )}
               {local && ready !== true && (
                 <button onClick={check}>
                   {ready === false ? "Unavailable · Retry" : "Checking…"}
@@ -686,7 +1135,10 @@ export function Studio() {
             </div>
           )}
           <button
-            disabled={local && !ready}
+            disabled={
+              (local && !ready) ||
+              Boolean(account && language === "Telugu" && ready === undefined)
+            }
             className="primary start"
             onClick={() => start()}
           >

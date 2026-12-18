@@ -178,3 +178,43 @@ swiftc native/Speech.swift -o native/voice-worker
 ```
 
 Set RREX_NATIVE=0 to use the previous renderer. Install the matching local system voices for multilingual speech. In Live Calls, start a fictional simulation, answer and enable Speak replies. Enable Keep mic on to interrupt replies and Capture interruption as next turn to test automatic continuation with headphones. Speak as caller starts microphone capture. Leaving the tab stops capture. Reconnect when back in the foreground. Voice Studio still uses the browser's own speech interfaces, which may use a browser vendor service. Use typed input or the local Live Calls simulator for local-only testing.
+
+### Local Voice Studio microphone on the development Mac
+
+To enable the local transcription path when starting the existing API, run the following from backend with the project database active and the Whisper weights installed.
+
+```sh
+RREX_STUDIO_MIC=1 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8017 --no-access-log
+```
+
+Use http://localhost:5173/ or http://127.0.0.1:5173/ on that computer. Select Telugu and start the test call. Wait for **Listening · Local Whisper** or **Listening · Local Hima** when the optional Telugu recognizer is enabled. Studio captures 16 kHz PCM with the browser AudioWorklet, detects a pause and sends one utterance of up to 13 seconds to this Mac. Local transcription uses no paid API and saves no audio. The existing transcript and conversation processing settings still apply. Demo Mode stays scripted.
+
+During a local test call, select the input next to the microphone icon. The level meter shows the signal arriving from that device. Switching inputs opens a fresh stream and preserves the transcript. If the level stays flat, check browser permissions, operating system input volume and the selected device. Browser speech recognition may use its own default input. Selecting a microphone in Studio switches recognition to the local engine when available.
+
+If the meter moves but automatic detection misses your words, choose **Talk manually**, speak, then choose **Send voice**. Only audio after the click is included in the manual phrase. **Cancel** discards it. Studio submits a manual turn automatically at 13 seconds and rejects silent or very short clips. With **Auto-listen** checked, the next turn returns to automatic listening. In a shared room, uncheck **Auto-listen** so only a click on **Talk manually** starts a voice turn. The input meter remains active. Use **Mute** to disable the microphone track. A speech detector can hear another speaker or television as speech.
+
+The local Telugu path checks speech before transcription. It ignores empty automatic results and standalone hesitation sounds. Studio compares microphone frames with the known neural playback audio to reduce speaker echo. Headphones still help when sound reflects around the room.
+
+While speaking, watch for **Voice detected**. Studio estimates the background level, boosts a quiet phrase before local transcription and switches to **Transcribing** after a pause. After six seconds without detected speech it offers **Retry microphone** and keeps listening. If the browser stops delivering audio frames for three seconds, Studio reports the interruption. Check the microphone selected for localhost in your browser, then choose **Retry microphone** to open a fresh stream without losing the conversation. Use fictional test speech only.
+
+The local input route accepts same-origin development requests including guest simulations, with a shared 30-attempt-per-minute limit and one local Studio decode at a time. Leave the flag unset on deployed servers. Setting APP_ORIGIN disables this path. Browser speech may still use browser vendor services in other languages or if the local path is unavailable. The input label shows which recognizer is active.
+
+### Optional Telugu recognition and neural speech
+
+The development Mac has a local evaluation install. The local Telugu worker uses the 16 kHz ONNX graph from [Silero VAD 6.3](https://pypi.org/project/silero-vad/6.3/) with the existing ONNX Runtime. From backend, install the model assets once into the isolated Hima environment. The worker reads the graph directly without importing the PyTorch wrapper.
+
+```sh
+.models/hima/.venv/bin/python -m pip install --no-deps --only-binary=:all: silero-vad==6.3
+```
+
+Restart the backend with the Telugu recognizer enabled.
+
+```sh
+RREX_STUDIO_MIC=1 RREX_TELUGU_ASR=hima .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8017 --no-access-log
+```
+
+The optional worker loads the [Hima ASR ONNX release](https://huggingface.co/Prahaladha/hima-asr-ONNX/tree/18fa854f8ecaf2f48fe7416035643f86da3834d8) from backend/.models/hima-asr. It uses the local hima_onnx.py, int8 encoder and decoder graphs and external weights, embed.npy, start_of_text.npy, keep_ids.json, mel_filters.npy and tokenizer.json. Keep LICENSE and NOTICE with the model. It runs in the isolated Python environment at backend/.models/hima/.venv with numpy, onnxruntime and tokenizers==0.22.2. The tested runtime was incompatible with tokenizers 1.0.0. The model does not expose a calibrated confidence score in this path. The local Whisper decoder handles model failure. An empty automatic transcript returns to listening silently. An empty manual turn shows a retry hint. Disable Hima by unsetting RREX_TELUGU_ASR.
+
+Speech output uses a separate [Hima Telugu neural voice release](https://huggingface.co/Prahaladha/hima-tts-nano-te-ONNX/tree/8fd92e3956163815892f6adcf7e3aae91e70272b) in backend/.models/hima. For development only, generate the guest WAVs with `PYTHONPATH=. .venv/bin/python native/render_demo.py` before starting Vite. Preview voice plays a fixed sample without microphone access. The signed-in Telugu assistant synthesizes replies locally. Model files and sample WAVs are excluded from Git. Review both publishers' terms before distributing models or generated clips.
+
+After installing the optional speech models and rendering all demo WAVs, run `npm run test:echo` from frontend. This offline check sends delayed and reflected copies of the Sravani clips through Studio's echo filter and interruption detector. It also mixes in a second synthetic voice and checks that the local Telugu worker recognizes website and app keywords. It does not use a physical microphone or a browser.

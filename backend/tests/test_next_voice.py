@@ -286,3 +286,29 @@ def test_uncertain_audio_does_not_act(monkeypatch):
         row = client.get("/api/calls").json()[0]
         assert row["status"] == "Completed"
         assert all(e["by"] != "Caller" for e in row["transcript"])
+
+
+def test_neural_speech_access(monkeypatch):
+    from app import telugu_tts
+
+    asyncio.run(engine.dispose(close=False))
+    with TestClient(app, client=("192.0.2.202", 50000)) as client:
+        path = "/api/voice/telugu"
+        payload = {"text": "మీ website ఎలా ఉంది?", "voice": "Sravani"}
+        assert client.post(path, headers={"x-rrex": "1"}, json=payload).status_code in (
+            401,
+            403,
+        )
+        register(client)
+        assert (
+            client.post(path, json={**payload, "voice": "../other"}).status_code == 422
+        )
+        monkeypatch.setattr(telugu_tts, "available", lambda: False)
+        assert client.post(path, json=payload).status_code == 503
+        monkeypatch.setattr(telugu_tts, "available", lambda: True)
+        monkeypatch.setattr(app.state.telugu, "render", AsyncMock(return_value=b"test"))
+        response = client.post(path, json=payload)
+        assert (
+            response.content == b"test"
+            and "no-store" in response.headers["cache-control"]
+        )

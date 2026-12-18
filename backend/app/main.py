@@ -31,11 +31,13 @@ from .db import (
 
 import asyncio
 from contextlib import asynccontextmanager
-from . import memory, native
+from . import memory, native, telugu_tts, studio_input, telugu_asr
 
 
 @asynccontextmanager
 async def lifespan(app):
+    app.state.telugu_asr = telugu_asr.Recognizer()
+    app.state.telugu = telugu_tts.Worker()
     task = asyncio.create_task(memory.sweep())
     try:
         yield
@@ -43,10 +45,13 @@ async def lifespan(app):
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
         await native.shutdown()
+        await app.state.telugu.close()
+        await app.state.telugu_asr.close()
 
 
 app = FastAPI(title="R-REX Voice", lifespan=lifespan)
 api = APIRouter(prefix="/api")
+api.include_router(studio_input.router)
 hasher = PasswordHasher()
 dummy = hasher.hash(secrets.token_hex())
 cookie = "rrex_session"
@@ -644,6 +649,21 @@ async def delete(
     )
 
 
+@api.post("/voice/telugu")
+async def studio_speech(data: telugu_tts.Speech, user: User):
+    if not telugu_tts.available():
+        raise HTTPException(503, "Telugu voice unavailable")
+    try:
+        wav = await app.state.telugu.render(data)
+    except BlockingIOError:
+        raise HTTPException(429, "Speech worker busy") from None
+    except (OSError, ValueError, EOFError):
+        raise HTTPException(503, "Telugu voice unavailable") from None
+    return Response(
+        wav, media_type="audio/wav", headers={"Cache-Control": "private, no-store"}
+    )
+
+
 @api.get("/voice")
 async def voice_status(user: User):
     async with engine.begin() as db:
@@ -655,6 +675,7 @@ async def voice_status(user: User):
         and bool(engines.key(user.org, "GEMINI"))
     )
     return {
+        "teluguVoices": telugu_tts.VOICES if telugu_tts.available() else [],
         "model": cfg.gemini if cloud else cfg.local,
         "ready": cloud
         or (

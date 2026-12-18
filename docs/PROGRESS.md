@@ -87,3 +87,103 @@ See [engine guide](HYBRID_ENGINE.md), [benchmarks](ENGINE_PERFORMANCE.md) and [A
 ## 17 December 2026 · Streaming voice
 
 Added optional AVFoundation streaming, bounded delivery, partial-aware endpoints, interruption continuation, hybrid routing observations, private expiring Studio topic preferences and developer timing distributions. See [verification and raw measurements](NEXT_VOICE_REPORT.md) and the [Android checklist](VOICE_ANDROID.md). The 500 synthetic component attempts included 52 failures and 407 generated questions. The authenticated replay did not establish target latency. Mixed-language recognition, spoken relevance and physical-device tests remain priorities. No paid or telephone integration was activated.
+
+## 18 December 2026 · Local neural Telugu evaluation
+
+Signed-in Voice Studio exposes Sravani (trial default), Bhavana, Lakshmi and Device voice when the optional local model is installed. The authenticated /api/voice/telugu route sends text over stdin to a single private 24 kHz ONNX worker. It renders a full sentence before playback. Interrupt stops browser playback and abandons the request. Inference may continue until completion or the 12 s deadline. A concurrent request receives 429. This change covers Studio speech only. Local speech recognition settings, Live Calls and telephony remain unchanged.
+
+Local evaluation uses [Hima Telugu ONNX](https://huggingface.co/Prahaladha/hima-tts-nano-te-ONNX/tree/8fd92e3956163815892f6adcf7e3aae91e70272b) in backend/.models/hima with its own .venv, runtime and text modules, config, tokenizer, prefix, voice presets and int8 voice and decoder graphs. Set RREX_TELUGU_TTS=0 to disable. The model card lists license other. Confirm terms before commercial use or redistribution. Model files and the local Vite /voice-lab/ samples stay out of Git.
+
+All 233 backend and 14 frontend tests passed, along with schema check, Black, lint, TypeScript and Vite build. Chrome with a silent synthetic microphone verified signed-in synthesis and playback startup, clicked Interrupt and decoded all four comparison clips. No horizontal overflow at 360, 768 or 1920 px. Playback was muted for automation. A Telugu listener must judge naturalness. No carrier or paid provider was used.
+
+### Telugu Start test call routing
+
+Signed-out Studio previously always selected device speech. The local demo now plays fixed neural WAVs for three greetings and two scripted follow-ups per preset. With the isolated evaluation model installed, run `PYTHONPATH=. .venv/bin/python native/render_demo.py` from backend before starting Vite or building locally. Generated audio stays untracked. A build containing those files includes them in dist, so keep it local pending distribution rights. Missing clips leave device playback available with a visible label. Signed-in Studio still uses the protected synthesis endpoint. The active call identifies the voice.
+
+Chrome with muted output and simulated microphone verified the guest Sravani greeting and follow-up with zero browser speech calls, then signed-in synthesis with HTTP 200 and Web Audio startup. An initial viewport overflow assertion failed during resize and did not recur in the diagnostic run at 360, 768 and 1920 px. Frontend tests passed 14/14, lint, type check and build passed. Perceived realism remains a listener judgment.
+
+### Demo Mode conversation loop
+
+Replaced the turn-count branch with a per-call intent and previous-reply check in all three demo languages. Clarifications, corrections, team requests and repeated confirmations now have separate responses. The test report distinguishes a request for human assistance from an actual transfer. The local Telugu demo bundle now contains 54 fixed WAV files across three voices. Regenerate after script changes using the command above.
+
+Chrome replayed seven typed Telugu inputs through Start test call with a silent fake microphone. Eight distinct neural clips including the greeting played through Web Audio without device synthesis. The final report identified the team request. This did not exercise microphone recognition. Frontend tests passed 16/16, lint, TypeScript and production build passed. Demo Mode remains scripted. Open-ended generation requires signed-in AI mode.
+
+### 18 December 2026 · Studio microphone recovery
+
+The old generic error followed a browser speech recognition failure. Its specific cause was unavailable from the report. Added an opt-in localhost Studio input path that uses the existing PCM worklet and local Whisper decoder for Telugu. The same path can recover from browser recognition service failures in other installed languages. Microphone permission errors, disconnection and network failures have separate messages. The input label distinguishes browser recognition from local Whisper. Retry microphone preserves the active transcript when the microphone stream is still available.
+
+The development route accepts fixed-format short PCM only on the specified local origin and loopback client, checks the explicit environment flag, rejects requests when APP_ORIGIN is configured, and has bounded concurrency and rate. No account data, provider forwarding or audio storage is involved in this endpoint. The existing signed-in conversation and synthesis APIs retain their authorization. See README for restart instructions.
+
+239 backend tests and 16 frontend tests passed, plus Black, Alembic, lint, TypeScript and build. Chrome with a synthetic Telugu microphone completed a website enquiry and returned to listening with the browser recognizer disabled. A separate forced browser network error switched to local recognition. Desktop viewport checks covered 360, 768 and 1920 px with reduced motion. The transcript had phonetic spelling errors. Physical microphone and remote mobile recognition were not tested.
+
+### 18 December 2026 · Telugu capture and delivery
+
+Local Studio now supports a separate Telugu Hima int8 recognizer. English and Hindi input paths are unchanged. Studio keeps 320 ms of recent audio before speech is established, preserves up to 200 ms of interruption onset when enabled, and allows at least 720 ms of quiet before ending a Telugu phrase. The longer end window trades some response speed for fewer clipped phrases. No recorded microphone audio is saved. Updated Telugu script, per-sentence rendering, a 220 ms minimum internal gap for split phrases and soft edge padding are active locally. Preview voice uses the same follow-up file as the demo.
+
+The first six rows in [the synthetic check](voice-next/telugu-recognition.jsonl) compare CPU Whisper large-v3-turbo Q5 and local Hima int8 with forced Telugu. The inputs came from system and neural voices. Two clips repeat the same Telugu-English script with different speakers. Mean character error on these six clips fell from 36.1% to 16.0%. Each row uses edit distance over lowercase Unicode letters, marks and numbers divided by reference length. This ignores spaces and punctuation but penalizes phonetic rendering of English in Telugu script. Whisper used the previous Studio prompt. A trial bilingual prompt still garbled the shop example and was dropped. Hima timings include worker startup on the first row. The following 54 rows are Hima loopbacks of newly rendered demo clips. These checks cannot measure perceived naturalness or predict human microphone accuracy.
+
+The local Chrome test with reduced motion and a synthetic 16 kHz Telugu input checked voice preview, start, local recognition, a relevant website follow-up and continued listening. English network failure still switched to Whisper. Viewports checked at 360, 768 and 1920 px. Passed 240 backend tests and 18 frontend tests, Black, Alembic schema check, lint, TypeScript and Vite production build. Existing dependency deprecations and bundle-size warnings remain. No provider credits used.
+
+### 18 December 2026 · Telugu guest conversation and goodbye
+
+The guest demo treated permission to continue as unclear audio and used earlier fallback replies to decide when to say goodbye. Studio now uses the previous question to interpret permission, follow-up confirmations and website ordering preferences. A capability question gets a short explanation of the demo’s scope. Unfamiliar questions no longer trigger a sign-off. An explicit goodbye such as “సరే బై” ends the session through the existing interruption path and stays separate from an opt-out.
+
+Replayed all seven customer turns in Chrome twice, once as typed messages with playback and once with locally generated Bhavana speech fed into the Studio microphone stream. Local Hima returned the expected words on all seven synthetic turns, including the repeated opening. Sravani explained the purpose, offered a website or app, stated the demo limits, redirected the farming question, explained the available help and followed up on the confirmation. The goodbye was the last transcript line. A separate typed test submitted the goodbye during the 300 ms reply delay and found no late playback or extra transcript entry. Checked 360, 768 and 1920 px with reduced motion.
+
+Regenerated 11 lines per voice locally. Verified all 24 current clips for each of the three voices as nonempty mono WAV files at 24 kHz. Run the README rendering step on a fresh checkout. The guest demo still uses a finite script. Synthetic replay cannot measure recognition on a customer’s microphone or how natural the voice sounds.
+
+Passed 21 frontend tests, 240 backend tests, ESLint, TypeScript, Vite build, Black and Alembic schema checks. All 145 separate API scenarios passed their automated accuracy, language, role and relevance rules. The nine language script checks passed. Six local benchmark cases ran. The separate system-voice and Whisper loopback still produced Hindi and Telugu spelling errors. One generated Telugu benchmark reply contained an awkward verb. Automated language checks do not establish fluency. Existing bundle warnings and Python deprecations remain.
+
+The separate Chrome Live Calls simulation also passed its audio interruption and operator takeover checks. No telephone calls were placed.
+
+### 18 December 2026 · Quiet speech and microphone recovery in Voice Studio
+
+Chrome reproduced an indefinite Listening state with the synthetic Telugu opening “ఆ చెప్పండి మాట్లాడండి” at 3.5% of the original sample amplitude. The old speech detector never submitted that phrase. Studio now estimates room noise from incoming audio, retains short words across pauses, and applies bounded gain to quiet phrases after detecting speech. The local Voice detected indicator uses the same frames as transcription. The Live Calls simulator retains its original detection thresholds.
+
+After six seconds without detected speech, a hint offers Retry microphone while capture continues. Three seconds without incoming audio frames raises an error. Retrying releases the stream and requests a new one, keeping the active transcript. Microphone disconnection and startup failures also support retry. See README for local test steps.
+
+Chrome replayed seven customer turns at 3.5% amplitude using local Hima with playback disabled for the sequence. All six replies matched the expected intents and the full “సరే బై” ended the session. One transcript varied the suffix in “ప్రశ్నలకీ”. A separate playback test confirmed recovery after silence, recognition of the quiet opening, a Sravani reply and recovery after deliberately stopping microphone frames. The next utterance was transcribed in the same conversation.
+
+Passed 26 frontend and 240 backend tests, 145 API scenarios, lint, type checking, production build, Alembic and Black. The browser tests used synthetic input. Physical microphones, actual room noise and individual speech patterns remain unverified. A quiet speaker in a noisy room may still be missed. Existing Python deprecations and Vite bundle warnings remain.
+
+The active listening hint fit 360, 768 and 1920 px viewports with reduced motion. The separate Chrome simulator interruption and operator takeover checks passed. The nine language script checks, six local benchmark prompts and system-voice loopback ran successfully. The loopback retained transcription errors in Indic languages. No live calls were made.
+
+### 18 December 2026 · Studio input selection and manual speech
+
+Local test calls show a microphone selector and a live level meter. Changing devices requests the selected audio input and preserves the conversation. Retry uses that choice. Talk manually bypasses automatic speech boundaries for one phrase. Send voice submits it to the same local decoder. Cancel drops it. The 13-second limit, silence checks and cancellation apply before transcription. Automatic detection now considers a sustained drop relative to the speaker’s level so continuing soft background sound can end a turn.
+
+A five-second local loudness check in Chrome confirmed the built-in microphone supplied audio at 16 kHz. The physical microphone check did not save audio or test recognition. Separate Chrome tests used simulated input devices and synthetic Telugu audio for device switching, silence, cancellation, retry, low-volume manual submission through Hima and return to automatic recognition with a background tone and Sravani playback. Checked active controls at 360, 768 and 1920 px with reduced motion. Human speech recognition on the physical device remains unverified.
+
+Passed 30 frontend tests, 240 backend tests, 145 API scenarios, Black, Alembic, lint, TypeScript and the production build. Existing dependency and bundle size warnings remain. No carrier calls were placed.
+
+### 18 December 2026 · Unprompted Studio turns
+
+The local Hima worker now checks for sustained speech with Silero VAD before decoding. Studio discards empty results, isolated hesitations and likely copies of a recent spoken reply. The same filtered audio feeds the local interruption detector and the short buffer used to preserve the start of a word. Typed turns are unchanged. The demo recognizes polite “అవునండి”, questions about the call and “ఏం చేస్తున్నారు”. Turning off Auto-listen cancels automatic capture and pending recognition. Only Talk manually starts a voice turn in this mode. A manual recording submits at Send voice or at the 13-second cap. The mic level meter stays active until muted.
+
+The first Chrome replay at 360, 768 and 1920 px with reduced motion rejected a delayed greeting and a noise burst. A subsequent simulated interruption produced a spurious extra customer turn. The revised filter tracks the strongest matching delay and uses the preceding speaker level during overlap. The final browser rerun was blocked by the automatic approval review usage limit. Physical room echo, independent background speakers and end-to-end browser behavior after this revision remain unverified.
+
+The final offline echo check passed all 120 combinations of 24 guest Sravani clips and five simulated playback paths without a false interruption or automatic submission. The local worker recognized website and app keywords in three mixed-speaker cases. These checks do not require exact transcription. A separate input test exercised 36 seconds of zero samples, cancelled recognition, empty and filler responses, and manual-only submission. The detector rejected silence, hum, hiss and modulated noise. Background conversations can still count as speech.
+
+Passed 37 frontend tests, 241 backend tests, 145 API scenarios, lint, type checking, production build, Black and Alembic. The local model evaluation and benchmark commands completed. Two additional README checks timed out. The system voice loopback timed out on Geeta synthesis and the Live Calls Chrome test timed out waiting for Answer. Existing bundle and deprecation warnings remain. No real calls were placed.
+
+### 18 December 2026 · Telugu app enquiries in Voice Studio
+
+The guest demo recognizes spoken permission to continue and Telugu, Romanized and mixed-language requests for an application. Ananya uses the current conversation to follow up about gym members, trainers, owners, workouts, payments, attendance and class bookings. She acknowledges a correction and lets the caller explain. A website request, decline or completed enquiry clears the previous project context. Short Telugu lead-ins now allow an additional 140 ms of silence so a pause after “ఆ అంటే” is less likely to split the request.
+
+Replayed all seven reported turns as text in Chrome and verified Sravani clip playback. Five synthetic Telugu microphone turns through Hima also passed, including a correction followed by a class booking feature request. Checked Studio at 360, 768 and 1920 px with reduced motion. Verified 54 local clips in each of three voices. The generated audio is ignored by Git and can be rendered using the README instructions.
+
+The pending Chrome echo rerun passed with delayed playback, quiet speech, interruption, filler rejection and manual input. Offline checks passed 270 echo-only cases and three overlap keyword checks. Passed 41 frontend tests, 241 backend tests, all four rule checks across 145 API scenarios, ESLint, TypeScript, production build, Black and Alembic. Voice evaluation, benchmark and speech checks completed. The separate Live Calls simulator timed out waiting for interruption dispatch once and passed on retry. Bundle and dependency warnings remain.
+
+Guest replies are scripted and unfamiliar requirements can still reach a fallback. Synthetic replays do not establish naturalness, recognition accuracy on a physical microphone or resistance to other people talking in the room. No real calls were placed.
+
+### 18 December 2026 · Telugu follow-up questions and call summary
+
+Voice Studio's scripted Telugu conversation keeps a per-call gym app brief separate from the list of Ananya's replies. It can explain who the members are, retain both audiences, pick out multiple requests in one turn and link a short answer about AI to a pending workout question. A trainer providing a plan is distinct from the app's intended audience. The script recognizes informal agreement, offers a simpler explanation when asked and handles unrelated questions or insults without recording them as app requirements.
+
+The existing report shows a gym app enquiry and the extracted requirements. The full transcript stays available. No qualification, transfer, appointment or outreach is implied. The next Studio call starts without the previous brief. This feature applies to the scripted flow. It does not change the signed-in model, recognizer, voice presets or page layout.
+
+Replayed 19 caller turns as text in Chrome with Sravani audio. Verified all 18 responses, the goodbye, summary and a separate call with no carryover. Checked Studio at 360, 768 and 1920 px with reduced motion. A separate synthetic microphone replay sent seven Bhavana clips through the local Hima recognizer and checked the resulting responses. Verified 78 local WAVs per voice across three voices. The offline audio check passed 390 echo-only cases and three overlapping speech keyword checks.
+
+Passed 45 frontend tests, 241 backend tests, 145 API scenarios on four rule checks, lint, type checking, production build, Black, Alembic and the Chrome operator/audio simulator. The local evaluation, benchmark and speech commands completed. The separate system voice and Whisper loopback still showed Telugu transcription errors. Existing bundle size and dependency warnings remain. There was no test with the caller's own voice or a telephone network.
+
+Limitations include scripted vocabulary, ambiguous answers and partial extraction outside the supported gym features. Review the transcript to confirm details. The tests verify matching and playback, not native-speaker judgments of fluency. No real calls were placed.

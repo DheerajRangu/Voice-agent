@@ -15,3 +15,7 @@ backups/
 *.dump
 /.mobile/
 /backend/native/voice-worker
+
+/frontend/voice-lab/
+
+/frontend/src/generated-telugu/

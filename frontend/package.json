@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test validation.test.mjs activity.test.mjs",
+    "test": "node --test validation.test.mjs activity.test.mjs studioInput.test.mjs",
+    "test:echo": "node echo-check.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc",

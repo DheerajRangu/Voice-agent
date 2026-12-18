@@ -35,6 +35,7 @@ export type Source = {
 };
 export type Call = {
   sources?: Record<number, Source>;
+  requirements?: string;
   mode?: string;
   agent: string;
   language: string;

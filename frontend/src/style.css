@@ -1228,3 +1228,19 @@ header [title="Notifications"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.conversation .mic-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--sub);
+}
+.mic-input select {
+  min-width: 0;
+  max-width: min(310px, 58%);
+  font-size: 14px;
+  padding: 7px 10px;
+}
+.mic-input meter {
+  width: clamp(56px, 16vw, 100px);
+}
